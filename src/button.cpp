@@ -17,7 +17,9 @@ Button::Button(
     sf::Color textColor,
     sf::Color outlineColor,
     bool glowAlways,
-    bool hasGlow
+    bool hasGlow,
+    sf::Color glowColor,
+    float glowIntensity
 ) : defaultColor(bgColor),
     hoverColor(hoverColor),
     glowAlways(glowAlways),
@@ -43,12 +45,10 @@ Button::Button(
             float expand = i * 2.5f;
             sf::Vector2f glowPos(position.x - expand, position.y - expand);
             sf::Vector2f glowSize(size.x + expand * 2.f, size.y + expand * 2.f);
-
-            sf::ConvexShape layer = createRoundedRect(glowPos, glowSize, cornerRadius + expand);
-            sf::Uint8 alpha = static_cast<sf::Uint8>(45 - (i * 6));
-            layer.setFillColor(sf::Color(outlineColor.r, outlineColor.g, outlineColor.b, alpha));
-            glowLayers.push_back(layer);
+            glowLayers.push_back(createRoundedRect(glowPos, glowSize, cornerRadius + expand));
         }
+        sf::Color finalGlow = (glowColor == sf::Color::Transparent) ? outlineColor : glowColor;
+        updateGlow(finalGlow, glowIntensity);
     }
 
     // 4. Texte centré
@@ -67,6 +67,17 @@ Button::Button(
         std::round(position.x + size.x / 2.0f),
         std::round(position.y + size.y / 2.0f)
     );
+}
+
+void Button::updateGlow(sf::Color color, float intensity) {
+    for (size_t i = 0; i < glowLayers.size(); ++i) {
+        float baseAlpha = (45.f - ((i + 1) * 6.f)) * intensity;
+        if (baseAlpha > 255.f) baseAlpha = 255.f;
+        if (baseAlpha < 0.f)   baseAlpha = 0.f;
+
+        sf::Uint8 alpha = (color.a == 0) ? 0 : static_cast<sf::Uint8>(baseAlpha);
+        glowLayers[i].setFillColor(sf::Color(color.r, color.g, color.b, alpha));
+    }
 }
 
 sf::ConvexShape Button::createRoundedRect(sf::Vector2f pos, sf::Vector2f size, float radius) {
@@ -99,7 +110,7 @@ sf::ConvexShape Button::createRoundedRect(sf::Vector2f pos, sf::Vector2f size, f
 
 bool Button::isMouseOver(const sf::RenderWindow& window) {
     sf::Vector2i pixelPos = sf::Mouse::getPosition(window);
-    sf::Vector2f worldPos = window.mapPixelToCoords(pixelPos); // Traduit vers 1280x720
+    sf::Vector2f worldPos = window.mapPixelToCoords(pixelPos);
     return shape.getGlobalBounds().contains(worldPos);
 }
 
@@ -110,9 +121,8 @@ void Button::update(const sf::RenderWindow& window) {
     }
 
     if (isMouseOver(window)) {
-        showGlow = hasGlow; // 1. Le halo s'allume au survol
+        showGlow = hasGlow;
 
-        // 2. La couleur ne change QUE si on maintient le clic gauche enfoncé
         if (sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
             shape.setFillColor(hoverColor);
         } else {
@@ -138,21 +148,24 @@ void Button::drawText(sf::RenderTarget& target) {
     target.draw(label);
 }
 
-    bool Button::isClicked(const sf::Event& event, const sf::RenderWindow& window) {
-        if (!isEnabled) return false;
+bool Button::isClicked(const sf::Event& event, const sf::RenderWindow& window) {
+    if (!isEnabled) return false;
 
-        if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left) {
-            return isMouseOver(window);
-        }
-        return false;
+    if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left) {
+        return isMouseOver(window);
     }
+    return false;
+}
 
-void Button::setStyle(sf::Color newBg, sf::Color newHover, sf::Color newText, sf::Color newOutline) {
+void Button::setStyle(sf::Color newBg, sf::Color newHover, sf::Color newText, sf::Color newOutline,sf::Color newGlowColor, float newGlowIntensity) {
     defaultColor = newBg;
     hoverColor = newHover;
     shape.setFillColor(defaultColor);
     outlineShape.setFillColor(newOutline);
     label.setFillColor(newText);
+
+    sf::Color finalGlow = (newGlowColor == sf::Color::Transparent) ? newOutline : newGlowColor;
+    updateGlow(finalGlow, newGlowIntensity);
 }
 
 void Button::setEnabled(bool enabled) {

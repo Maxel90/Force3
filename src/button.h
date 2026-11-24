@@ -23,16 +23,24 @@ public:
         sf::Color textColor,
         sf::Color outlineColor,
         bool glowAlways = false,
-        bool hasGlow = true
+        bool hasGlow = true,
+        sf::Color glowColor = sf::Color::Transparent, // Si Transparent, prend outlineColor par défaut
+        float glowIntensity = 1.0f                    // Puissance du halo (0.0f à 2.0f+)
     );
 
     void update(const sf::RenderWindow& window);
-    void drawShape(sf::RenderTarget& target); // Dessine uniquement le halo, le contour et le fond
-    void drawText(sf::RenderTarget& target);  // Dessine uniquement le texte
+    void drawShape(sf::RenderTarget& target);
+    void drawText(sf::RenderTarget& target);
     bool isClicked(const sf::Event& event, const sf::RenderWindow& window);
 
-    // Permet de changer l'apparence d'un bouton (sélectionné, non sélectionné, grisé)
-    void setStyle(sf::Color bgColor, sf::Color hoverColor, sf::Color textColor, sf::Color outlineColor);
+    void setStyle(
+        sf::Color bgColor,
+        sf::Color hoverColor,
+        sf::Color textColor,
+        sf::Color outlineColor,
+        sf::Color glowColor = sf::Color::Transparent,
+        float glowIntensity = 1.0f
+    );
     void setEnabled(bool enabled);
 
 private:
@@ -48,6 +56,7 @@ private:
     bool showGlow;
     bool isEnabled = true;
 
+    void updateGlow(sf::Color color, float intensity); // Helper interne
     bool isMouseOver(const sf::RenderWindow& window);
     sf::ConvexShape createRoundedRect(sf::Vector2f pos, sf::Vector2f size, float radius);
 };

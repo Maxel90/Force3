@@ -23,7 +23,7 @@ MenuUI::MenuUI(const sf::Font& fontBold, const sf::Font& fontMedium):
 
 void MenuUI::handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen) {
     if (playButton.isClicked(event, window)) {
-        currentScreen = Screen::Options; // Ouvre la page Options !
+        currentScreen = Screen::SelectMode; // Ouvre la page Options !
     }
     if (quitButton.isClicked(event, window)) {
         window.close();

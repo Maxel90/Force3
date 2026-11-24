@@ -6,7 +6,11 @@
 #include "button.h"
 #include "screen.h"
 #include "menuUI.h"
-#include "optionsUI.h"
+#include "selectModeUI.h"
+#include "pvAIOptionsUI.h"
+#include "AIvAIOptionsUI.h"
+#include "boardUI.h"
+#include "pvpOptionsUI.h"
 
 
 sf::View getLetterboxView(sf::View view, int windowWidth, int windowHeight) {
@@ -38,6 +42,9 @@ int main() {
     window.setView(windowView);
     window.setFramerateLimit(60);
 
+    window.clear(sf::Color(34, 34, 39));
+    window.display();
+
     //Toile x3 pour lisser les courbes des boutons (Supersampling)
     sf::RenderTexture canvas;
     canvas.create(3840, 2160); // 3x plus grand que 1280x720
@@ -64,14 +71,21 @@ int main() {
     sf::Sprite screenSprite(canvas.getTexture());
     screenSprite.setScale(1.f / 3.f, 1.f / 3.f);
 
+
     //--------------------------------------------------------------------------------------------------------
 
     //Création page Menu
     MenuUI menuUI(fontBold, fontSemiBold);
 
     //Création page Option
-    OptionsUI  optionsUI(fontBold, fontSemiBold);
+    SelectModeUI  selectmodeUI(fontBold, fontSemiBold);
+    PvAIOptionsUI pviaoptionsUI(fontBold, fontSemiBold);
+    AIvAIOptionsUI aiviaoptionsUI(fontBold, fontSemiBold);
+    PvPOptionsUI pvpoptionsUI(fontBold, fontSemiBold);
+
     //Création page Board
+
+    BoardUI boardUI(fontBold, fontSemiBold);
 
 
     //--------------------------------------------------------------------------------------------------------
@@ -93,10 +107,20 @@ int main() {
             if (currentScreen == Screen::Menu) {
                 menuUI.handleEvent(event, window, currentScreen);
             }
-            else if (currentScreen == Screen::Options) {
-                optionsUI.handleEvent(event, window, currentScreen);
+            else if (currentScreen == Screen::SelectMode) {
+                selectmodeUI.handleEvent(event, window, currentScreen);
+            }
+            else if (currentScreen == Screen::PvPOptions) {
+                pvpoptionsUI.handleEvent(event, window, currentScreen);
+            }
+            else if (currentScreen == Screen::PvAIOptions) {
+                pviaoptionsUI.handleEvent(event, window, currentScreen);
+            }
+            else if (currentScreen == Screen::AIvAIOptions) {
+                aiviaoptionsUI.handleEvent(event, window, currentScreen);
             }
             else if (currentScreen == Screen::Game) {
+                boardUI.handleEvent(event, window, currentScreen);
             }
         }
 
@@ -106,10 +130,20 @@ int main() {
         if (currentScreen == Screen::Menu) {
             menuUI.update(window);
         }
-        else if (currentScreen == Screen::Options) {
-            optionsUI.update(window);
+        else if (currentScreen == Screen::SelectMode) {
+            selectmodeUI.update(window);
+        }
+        else if (currentScreen == Screen::PvPOptions) {
+            pvpoptionsUI.update(window);
+        }
+        else if (currentScreen == Screen::PvAIOptions) {
+            pviaoptionsUI.update(window);
+        }
+        else if (currentScreen == Screen::AIvAIOptions) {
+            aiviaoptionsUI.update(window);
         }
         else if (currentScreen == Screen::Game) {
+            boardUI.update(window);
         }
 
         //--------------------------------------------------------------------------------------------------------
@@ -119,10 +153,20 @@ int main() {
         if (currentScreen == Screen::Menu) {
             menuUI.drawShapes(canvas);
         }
-        else if (currentScreen == Screen::Options) {
-            optionsUI.drawShapes(canvas);
+        else if (currentScreen == Screen::SelectMode) {
+            selectmodeUI.drawShapes(canvas);
+        }
+        else if (currentScreen == Screen::PvPOptions) {
+            pvpoptionsUI.drawShapes(canvas);
+        }
+        else if (currentScreen == Screen::PvAIOptions) {
+            pviaoptionsUI.drawShapes(canvas);
+        }
+        else if (currentScreen == Screen::AIvAIOptions) {
+            aiviaoptionsUI.drawShapes(canvas);
         }
         else if (currentScreen == Screen::Game) {
+            boardUI.drawShapes(canvas);
         }
         canvas.display();
 
@@ -134,11 +178,22 @@ int main() {
         if (currentScreen == Screen::Menu) {
             menuUI.drawTexts(window);
         }
-        else if (currentScreen == Screen::Options) {
-            optionsUI.drawTexts(window);
+        else if (currentScreen == Screen::SelectMode) {
+            selectmodeUI.drawTexts(window);
+        }
+        else if (currentScreen == Screen::PvPOptions) {
+            pvpoptionsUI.drawTexts(window);
+        }
+        else if (currentScreen == Screen::PvAIOptions) {
+            pviaoptionsUI.drawTexts(window);
+        }
+        else if (currentScreen == Screen::AIvAIOptions) {
+            aiviaoptionsUI.drawTexts(window);
         }
         else if (currentScreen == Screen::Game) {
+            boardUI.drawTexts(window);
         }
+
         window.display();
     }
     return 0;
