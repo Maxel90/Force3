@@ -38,6 +38,8 @@ void PvPOptionsUI::handleEvent(const sf::Event &event, sf::RenderWindow &window,
 
     if (playButton.isClicked(event, window)) {
         config.VSmode = 1;
+        std::string p1 = redPlayerInput.getValue();
+        std::string p2 = bluePlayerInput.getValue();
         config.player1Name = redPlayerInput.getValue();
         config.player2Name = bluePlayerInput.getValue();
         currentScreen = Screen::Game;

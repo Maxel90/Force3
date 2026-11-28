@@ -86,6 +86,7 @@ int main() {
     //Création page Board
 
     BoardUI boardUI(fontBold, fontSemiBold);
+    boardUI.syncFromPython(BoardState{});
 
 
     //--------------------------------------------------------------------------------------------------------
@@ -96,6 +97,19 @@ int main() {
     while (window.isOpen()) {
         sf::Event event;//Écouter les actions du joueur (clics, fermeture)
         while (window.pollEvent(event)) {
+
+            if (event.type == sf::Event::Resized) {
+                unsigned int width = std::max(1280u, event.size.width);
+                unsigned int height = std::max(720u, event.size.height);
+
+                if (width != event.size.width || height != event.size.height) {
+                    window.setSize({width, height});
+                }
+
+                window.setView(getLetterboxView(window.getView(), width, height));
+            }
+
+
             if (event.type == sf::Event::Closed)
                 window.close();
 
@@ -112,12 +126,21 @@ int main() {
             }
             else if (currentScreen == Screen::PvPOptions) {
                 pvpoptionsUI.handleEvent(event, window, currentScreen);
+                if (currentScreen == Screen::Game) {
+                    boardUI.setConfig(pvpoptionsUI.getConfig());
+                }
             }
             else if (currentScreen == Screen::PvAIOptions) {
                 pviaoptionsUI.handleEvent(event, window, currentScreen);
+                if (currentScreen == Screen::Game) {
+                    boardUI.setConfig(pviaoptionsUI.getConfig());
+                }
             }
             else if (currentScreen == Screen::AIvAIOptions) {
                 aiviaoptionsUI.handleEvent(event, window, currentScreen);
+                if (currentScreen == Screen::Game) {
+                    boardUI.setConfig(aiviaoptionsUI.getConfig());
+                }
             }
             else if (currentScreen == Screen::Game) {
                 boardUI.handleEvent(event, window, currentScreen);

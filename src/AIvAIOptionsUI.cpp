@@ -123,6 +123,7 @@ void AIvAIOptionsUI::handleEvent(const sf::Event& event, sf::RenderWindow& windo
         currentScreen = Screen::SelectMode; // Ferme les options et revient au menu
     }
     if (playButton.isClicked(event, window)) {
+        config.VSmode = 3;
         currentScreen = Screen::Game;
     }
 }

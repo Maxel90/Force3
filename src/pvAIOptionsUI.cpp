@@ -109,6 +109,7 @@ void PvAIOptionsUI::handleEvent(const sf::Event& event, sf::RenderWindow& window
         currentScreen = Screen::SelectMode; // Ferme les options et revient au menu
     }
     if (playButton.isClicked(event, window)) {
+        config.VSmode = 2;
         currentScreen = Screen::Game;
     }
 }
