@@ -32,6 +32,7 @@ struct ThemePalette {
     sf::Color btnHoverBg;
     sf::Color btnOutline;
     sf::Color btnText;
+    sf::Color btnGlow;
 
     // Boutons d'action du plateau (Poser, Glisser, Déplacer)
     sf::Color actionInactiveBg;
@@ -50,7 +51,7 @@ struct ThemePalette {
 };
 
 inline ThemeType& activeThemeRef() {
-    static ThemeType current = ThemeType::DarkRedBlue;
+    static ThemeType current = ThemeType::LightWhiteBlack;
     return current;
 }
 
@@ -76,15 +77,17 @@ inline ThemePalette getThemePalette(ThemeType theme = getCurrentTheme()) {
             "assets/images/white&black/",
             "white",
             "black",
-            sf::Color(0xDF, 0xD0, 0xC0), // windowBg (#DFD0C0)
+            sf::Color(0xC9, 0xB2, 0x99), // windowBg (#C9B299) C9B299
             sf::Color(0xA6, 0x80, 0x57), // panelBg (#A68057)
             sf::Color(0xB8, 0x91, 0x67), // panelHoverBg
             sf::Color(0x8C, 0x6A, 0x45), // modalBg
 
-            sf::Color(0x7A, 0x5B, 0x3A), // btnNormalBg
+            sf::Color(112, 85, 57), // btnNormalBg
             sf::Color(0x91, 0x6E, 0x48), // btnHoverBg
-            sf::Color(0xDF, 0xD0, 0xC0), // btnOutline
+            sf::Color(65,65,65), // btnOutline
             sf::Color::White,            // btnText
+            sf::Color(65, 65, 65), // btnGlow
+
 
             sf::Color(0x6E, 0x51, 0x32), // actionInactiveBg
             sf::Color(0x88, 0x66, 0x42), // actionHoverBg
@@ -112,10 +115,11 @@ inline ThemePalette getThemePalette(ThemeType theme = getCurrentTheme()) {
         sf::Color(40, 40, 45),           // panelHoverBg
         sf::Color(24, 24, 28),           // modalBg
 
-        sf::Color(35, 35, 40),           // btnNormalBg
+        sf::Color(18, 18, 18),           // btnNormalBg
         sf::Color(50, 50, 58),           // btnHoverBg
         sf::Color::White,                // btnOutline
         sf::Color::White,                // btnText
+        sf::Color::White, // btnGlow
 
         sf::Color(16, 16, 16),           // actionInactiveBg
         sf::Color(38, 38, 42),           // actionHoverBg

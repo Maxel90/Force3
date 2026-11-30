@@ -43,7 +43,6 @@ add_executable(Force3
         src/AIvAIOptionsUI.h
         src/svg.cpp
         src/svg.h
-        src/gameConfig.h
         src/theme.h
 )
 

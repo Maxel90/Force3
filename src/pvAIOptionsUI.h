@@ -8,6 +8,7 @@
 #include <SFML/Graphics.hpp>
 #include "button.h"
 #include "screen.h"
+#include "theme.h"
 
 class PvAIOptionsUI {
 private:
@@ -18,8 +19,8 @@ private:
     Button MediumMode;
     Button HardMode;
 
-    Button PlayTheRed;
-    Button PlayTheBlue;
+    Button PlayTheTeamA;
+    Button PlayTheTeamB;
 
     Button playButton;
     Button backButton;
@@ -29,6 +30,8 @@ private:
 
 public:
     PvAIOptionsUI(const sf::Font& fontBold, const sf::Font& fontSemiBold);
+
+    void applyTheme();
 
     void handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen);
     void update(const sf::RenderWindow& window);

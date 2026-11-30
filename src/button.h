@@ -42,6 +42,7 @@ public:
         float glowIntensity = 1.0f
     );
     void setEnabled(bool enabled);
+    void setText(const std::string& newText);
 
 private:
     sf::ConvexShape shape;

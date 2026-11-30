@@ -3,6 +3,7 @@
 //
 
 #include "button.h"
+#include "theme.h"
 #include <cmath>
 
 Button::Button(
@@ -157,17 +158,28 @@ bool Button::isClicked(const sf::Event& event, const sf::RenderWindow& window) {
     return false;
 }
 
-void Button::setStyle(sf::Color newBg, sf::Color newHover, sf::Color newText, sf::Color newOutline,sf::Color newGlowColor, float newGlowIntensity) {
+void Button::setStyle(sf::Color newBg, sf::Color newHover, sf::Color newText, sf::Color newOutline, sf::Color newGlowColor, float newGlowIntensity) {
     defaultColor = newBg;
     hoverColor = newHover;
     shape.setFillColor(defaultColor);
     outlineShape.setFillColor(newOutline);
     label.setFillColor(newText);
 
-    sf::Color finalGlow = (newGlowColor == sf::Color::Transparent) ? newOutline : newGlowColor;
+    sf::Color finalGlow = (newGlowColor == sf::Color::Transparent)
+        ? getThemePalette().btnGlow
+        : newGlowColor;
     updateGlow(finalGlow, newGlowIntensity);
 }
 
 void Button::setEnabled(bool enabled) {
     isEnabled = enabled;
+}
+
+void Button::setText(const std::string& newText) {
+    label.setString(newText);
+    sf::FloatRect bounds = label.getLocalBounds();
+    label.setOrigin(
+        std::round(bounds.left + bounds.width / 2.0f),
+        std::round(bounds.top + bounds.height / 2.0f)
+    );
 }

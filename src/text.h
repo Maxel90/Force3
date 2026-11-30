@@ -20,6 +20,7 @@ private:
     std::string value;
     std::string placeholder;
     sf::Color accentColor;
+    sf::Color activeTextColor = sf::Color::White;
     bool isFocused = false;
     size_t maxLength = 16;
 
@@ -31,6 +32,7 @@ public:
         const std::string& label, const std::string& placeholderText,
         sf::Color themeColor, const sf::Font& labelFont, const sf::Font& inputFont);
 
+    void setTheme(const std::string& label, sf::Color newAccentColor, sf::Color newBoxFill, sf::Color newTextColor);
     void handleEvent(const sf::Event& event, const sf::RenderWindow& window);
     void drawShape(sf::RenderTarget& target);
     void drawText(sf::RenderTarget& target);

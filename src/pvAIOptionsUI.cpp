@@ -24,13 +24,13 @@ PvAIOptionsUI::PvAIOptionsUI(const sf::Font& fontBold, const sf::Font& fontSemiB
         sf::Color(18, 18, 20), sf::Color(35, 35, 40),
         sf::Color(20, 20, 20), sf::Color::White
     ),
-    PlayTheRed(
+    PlayTheTeamA(
         sf::Vector2f(276.f, 343.f), sf::Vector2f(226.f, 73.f), 18.f,
         "Jouer les Rouges", fontSemiBold, 24,
         sf::Color(18, 18, 20), sf::Color(229, 165, 57),
         sf::Color::White, sf::Color::White
     ),
-    PlayTheBlue(
+    PlayTheTeamB(
         sf::Vector2f(778.f, 343.f), sf::Vector2f(226.f, 73.f), 18.f,
         "Jouer les Bleus", fontSemiBold, 24,
         sf::Color(18, 18, 20), sf::Color(35, 35, 40),
@@ -50,37 +50,59 @@ PvAIOptionsUI::PvAIOptionsUI(const sf::Font& fontBold, const sf::Font& fontSemiB
     )
 {
     titleText = createText("Joueur VS IA", fontBold, 96, sf::Color::White, {313.f, 120.f});
+    applyTheme();
+}
+
+void PvAIOptionsUI::applyTheme() {
+    ThemePalette pal = getThemePalette();
+    titleText.setFillColor(pal.textPrimary);
+    playButton.setStyle(sf::Color(255, 200, 87), sf::Color(229, 165, 57), sf::Color(20, 20, 20), pal.btnOutline);
+    backButton.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline);
+
+    if (pal.type == ThemeType::LightWhiteBlack) {
+        PlayTheTeamA.setText("Jouer les Blancs");
+        PlayTheTeamB.setText("Jouer les Noirs");
+    } else {
+        PlayTheTeamA.setText("Jouer les Rouges");
+        PlayTheTeamB.setText("Jouer les Bleus");
+    }
+
     refreshSelectionVisuals();
 }
 
 void PvAIOptionsUI::refreshSelectionVisuals() {
+    ThemePalette pal = getThemePalette();
     sf::Color activeBg(255, 200, 87), activeHover(229, 165, 57), activeText(20, 20, 20);
-    sf::Color idleBg(18, 18, 20), idleHover(35, 35, 40), idleText = sf::Color::White;
+    sf::Color idleBg = pal.btnNormalBg, idleHover = pal.btnHoverBg, idleText = pal.btnText;
 
     if (config.AILevel == 1) {
-        EasyMode.setStyle(activeBg, activeHover, activeText, sf::Color::White);
-        MediumMode.setStyle(idleBg, idleHover, idleText, sf::Color::White);
-        HardMode.setStyle(idleBg, idleHover, idleText, sf::Color::White);
-    } else  if (config.AILevel == 2){
-        EasyMode.setStyle(idleBg, idleHover, idleText, sf::Color::White);
-        MediumMode.setStyle(activeBg, activeHover, activeText, sf::Color::White);
-        HardMode.setStyle(idleBg, idleHover, idleText, sf::Color::White);
-    } else  if (config.AILevel == 3) {
-        EasyMode.setStyle(idleBg, idleHover, idleText, sf::Color::White);
-        MediumMode.setStyle(idleBg, idleHover, idleText, sf::Color::White);
-        HardMode.setStyle(activeBg, activeHover, activeText, sf::Color::White);
+        EasyMode.setStyle(activeBg, activeHover, activeText, pal.btnOutline);
+        MediumMode.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+        HardMode.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+    } else if (config.AILevel == 2) {
+        EasyMode.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+        MediumMode.setStyle(activeBg, activeHover, activeText, pal.btnOutline);
+        HardMode.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+    } else if (config.AILevel == 3) {
+        EasyMode.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+        MediumMode.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+        HardMode.setStyle(activeBg, activeHover, activeText, pal.btnOutline);
     }
 
-    sf::Color activeBgRed(229, 72, 77), activeHoverRed(196, 39, 44), activeTextRed = sf::Color::White;
-    sf::Color activeBgBlue(59, 130, 246), activeHoverBlue(26, 97, 213), activeTextBlue = sf::Color::White;
-    sf::Color idleBgTeam(18, 18, 20), idleHoverTeam(35, 35, 40), idleTextTeam = sf::Color::White;
+    sf::Color activeBgTeamA = pal.teamAColor;
+    sf::Color activeHoverTeamA = (pal.type == ThemeType::LightWhiteBlack) ? sf::Color(225, 225, 225) : sf::Color(196, 39, 44);
+    sf::Color activeTextTeamA = (pal.type == ThemeType::LightWhiteBlack) ? sf::Color(30, 30, 35) : sf::Color::White;
+
+    sf::Color activeBgTeamB = pal.teamBColor;
+    sf::Color activeHoverTeamB = (pal.type == ThemeType::LightWhiteBlack) ? sf::Color(55, 55, 62) : sf::Color(26, 97, 213);
+    sf::Color activeTextTeamB = sf::Color::White;
 
     if (config.playTheX == false) {
-        PlayTheRed.setStyle(activeBgRed, activeHoverRed, activeTextRed, sf::Color::White);
-        PlayTheBlue.setStyle(idleBgTeam, idleHoverTeam, idleTextTeam, sf::Color::White);
+        PlayTheTeamA.setStyle(activeBgTeamA, activeHoverTeamA, activeTextTeamA, pal.btnOutline);
+        PlayTheTeamB.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
     } else {
-        PlayTheRed.setStyle(idleBgTeam, idleHoverTeam, idleTextTeam, sf::Color::White);
-        PlayTheBlue.setStyle(activeBgBlue, activeHoverBlue, activeTextBlue, sf::Color::White);
+        PlayTheTeamA.setStyle(idleBg, idleHover, idleText, pal.btnOutline);
+        PlayTheTeamB.setStyle(activeBgTeamB, activeHoverTeamB, activeTextTeamB, pal.btnOutline);
     }
 }
 
@@ -97,16 +119,16 @@ void PvAIOptionsUI::handleEvent(const sf::Event& event, sf::RenderWindow& window
         config.AILevel = 3;
         refreshSelectionVisuals();
     }
-    if (PlayTheRed.isClicked(event, window)) {
+    if (PlayTheTeamA.isClicked(event, window)) {
         config.playTheX = false;
         refreshSelectionVisuals();
     }
-    if (PlayTheBlue.isClicked(event, window)) {
+    if (PlayTheTeamB.isClicked(event, window)) {
         config.playTheX = true;
         refreshSelectionVisuals();
     }
     if (backButton.isClicked(event, window)) {
-        currentScreen = Screen::SelectMode; // Ferme les options et revient au menu
+        currentScreen = Screen::SelectMode;
     }
     if (playButton.isClicked(event, window)) {
         config.VSmode = 2;
@@ -118,8 +140,8 @@ void PvAIOptionsUI::update(const sf::RenderWindow& window) {
     EasyMode.update(window);
     MediumMode.update(window);
     HardMode.update(window);
-    PlayTheRed.update(window);
-    PlayTheBlue.update(window);
+    PlayTheTeamA.update(window);
+    PlayTheTeamB.update(window);
     playButton.update(window);
     backButton.update(window);
 }
@@ -128,8 +150,8 @@ void PvAIOptionsUI::drawShapes(sf::RenderTarget& target) {
     EasyMode.drawShape(target);
     MediumMode.drawShape(target);
     HardMode.drawShape(target);
-    PlayTheRed.drawShape(target);
-    PlayTheBlue.drawShape(target);
+    PlayTheTeamA.drawShape(target);
+    PlayTheTeamB.drawShape(target);
     playButton.drawShape(target);
     backButton.drawShape(target);
 }
@@ -140,10 +162,8 @@ void PvAIOptionsUI::drawTexts(sf::RenderTarget& target) {
     EasyMode.drawText(target);
     MediumMode.drawText(target);
     HardMode.drawText(target);
-    PlayTheRed.drawText(target);
-    PlayTheBlue.drawText(target);
+    PlayTheTeamA.drawText(target);
+    PlayTheTeamB.drawText(target);
     playButton.drawText(target);
     backButton.drawText(target);
 }
-
-

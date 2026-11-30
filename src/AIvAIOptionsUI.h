@@ -8,19 +8,20 @@
 #include <SFML/Graphics.hpp>
 #include "button.h"
 #include "screen.h"
+#include "theme.h"
 
 class AIvAIOptionsUI {
 private:
     sf::Text titleText;
     sf::Text modeLabel;
 
-    Button EasyModeRed;
-    Button MediumModeRed;
-    Button HardModeRed;
+    Button EasyModeTeamA;
+    Button MediumModeTeamA;
+    Button HardModeTeamA;
 
-    Button EasyModeBlue;
-    Button MediumModeBlue;
-    Button HardModeBlue;
+    Button EasyModeTeamB;
+    Button MediumModeTeamB;
+    Button HardModeTeamB;
 
     Button playButton;
     Button backButton;
@@ -30,6 +31,8 @@ private:
 
 public:
     AIvAIOptionsUI(const sf::Font& fontBold, const sf::Font& fontSemiBold);
+
+    void applyTheme();
 
     void handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen);
     void update(const sf::RenderWindow& window);

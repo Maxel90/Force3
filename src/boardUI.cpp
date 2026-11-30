@@ -176,9 +176,11 @@ void BoardUI::applyTheme() {
     winModalPanel.setFillColor(pal.modalBg);
 
     // 6. Mise à jour des boutons des modales Pause & Victoire
-    restartBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline, pal.btnText, 0.1f);
-    menuBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline, pal.btnText, 0.1f);
-    winMenuBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline, pal.btnText, 0.1f);
+    resumeBtn.setStyle(sf::Color(255, 200, 87), sf::Color(229, 165, 57), sf::Color(20, 20, 20), pal.btnOutline);
+    winReplayBtn.setStyle(sf::Color(255, 200, 87), sf::Color(229, 165, 57), sf::Color(20, 20, 20), pal.btnOutline);
+    restartBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline);
+    menuBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline);
+    winMenuBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline);
 
     if (state.winner != 0) {
         updateWinTexts();

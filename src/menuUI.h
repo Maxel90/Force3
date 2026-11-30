@@ -8,6 +8,7 @@
 #include <SFML/Graphics.hpp>
 #include "button.h"
 #include "screen.h"
+#include "theme.h"
 
 class MenuUI {
 private:
@@ -18,6 +19,8 @@ private:
 public:
     // Constructeur : on lui donne juste les polices pour créer ses textes et boutons
     MenuUI(const sf::Font& fontBold, const sf::Font& fontsSemiBold);
+
+    void applyTheme();
 
     // Les 4 fonctions standard de chaque page :
     void handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen);

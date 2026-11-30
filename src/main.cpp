@@ -3,15 +3,17 @@
 //
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <algorithm>
+#include <cmath>
 #include "button.h"
 #include "screen.h"
+#include "theme.h"
 #include "menuUI.h"
 #include "selectModeUI.h"
 #include "pvAIOptionsUI.h"
 #include "AIvAIOptionsUI.h"
 #include "boardUI.h"
 #include "pvpOptionsUI.h"
-
 
 sf::View getLetterboxView(sf::View view, int windowWidth, int windowHeight) {
     float windowRatio = static_cast<float>(windowWidth) / static_cast<float>(windowHeight);
@@ -35,23 +37,49 @@ sf::View getLetterboxView(sf::View view, int windowWidth, int windowHeight) {
     return view;
 }
 
+sf::ConvexShape makeThemeBtnRect(sf::Vector2f pos, sf::Vector2f size, float radius, sf::Color fill) {
+    sf::ConvexShape shape;
+    const int pts = 12;
+    shape.setPointCount(pts * 4);
+    sf::Vector2f centers[4] = {
+        {size.x - radius, radius},
+        {radius, radius},
+        {radius, size.y - radius},
+        {size.x - radius, size.y - radius}
+    };
+    int idx = 0;
+    for (int corner = 0; corner < 4; ++corner) {
+        float startAngle = corner * 90.f;
+        for (int i = 0; i < pts; ++i) {
+            float angle = (startAngle + (i * 90.f) / (pts - 1)) * 3.14159265f / 180.f;
+            shape.setPoint(idx++, {
+                centers[corner].x + std::cos(angle) * radius,
+                centers[corner].y - std::sin(angle) * radius
+            });
+        }
+    }
+    shape.setPosition(pos);
+    shape.setFillColor(fill);
+    return shape;
+}
+
 int main() {
-    //Création de la fenêtre
+    // Création de la fenêtre
     sf::RenderWindow window(sf::VideoMode(1280, 720), "Force 3");
     sf::View windowView(sf::FloatRect(0.f, 0.f, 1280.f, 720.f));
     window.setView(windowView);
     window.setFramerateLimit(60);
 
-    window.clear(sf::Color(34, 34, 39));
+    window.clear(getThemePalette().windowBg);
     window.display();
 
-    //Toile x3 pour lisser les courbes des boutons (Supersampling)
+    // Toile x3 pour lisser les courbes des boutons (Supersampling)
     sf::RenderTexture canvas;
     canvas.create(3840, 2160); // 3x plus grand que 1280x720
     canvas.setSmooth(true);
     canvas.setView(sf::View(sf::FloatRect(0.f, 0.f, 1280.f, 720.f)));
 
-    //Chargement de la police
+    // Chargement de la police
     sf::Font fontBold;
     if (!fontBold.loadFromFile("assets/fonts/montserrat_extra_bold.ttf")) {
         std::cerr << "Erreur chargement police" << std::endl;
@@ -62,41 +90,69 @@ int main() {
         std::cerr << "Erreur chargement police" << std::endl;
         return -1;
     }
-    //couleur du fond
-    sf::Color bgColor(34, 34, 39);
 
-    //variable pour savoir dans quel page on est
+    // Couleur du fond
+    sf::Color bgColor = getThemePalette().windowBg;
+
+    // Variable pour savoir dans quelle page on est
     Screen currentScreen = Screen::Menu;
 
     sf::Sprite screenSprite(canvas.getTexture());
     screenSprite.setScale(1.f / 3.f, 1.f / 3.f);
 
-
     //--------------------------------------------------------------------------------------------------------
 
-    //Création page Menu
+    // Création page Menu
     MenuUI menuUI(fontBold, fontSemiBold);
 
-    //Création page Option
-    SelectModeUI  selectmodeUI(fontBold, fontSemiBold);
+    // Création page Option
+    SelectModeUI selectmodeUI(fontBold, fontSemiBold);
     PvAIOptionsUI pviaoptionsUI(fontBold, fontSemiBold);
     AIvAIOptionsUI aiviaoptionsUI(fontBold, fontSemiBold);
     PvPOptionsUI pvpoptionsUI(fontBold, fontSemiBold);
 
-    //Création page Board
-
+    // Création page Board
     BoardUI boardUI(fontBold, fontSemiBold);
     boardUI.syncFromPython(BoardState{});
 
-
     //--------------------------------------------------------------------------------------------------------
+
+    // Bouton global de changement de thème en haut à droite (symétrique au bouton Pause à {32, 14})
+    sf::FloatRect themeBtnBounds(1189.f, 14.f, 59.f, 59.f);
+    sf::ConvexShape themeBtnBg = makeThemeBtnRect({1189.f, 14.f}, {59.f, 59.f}, 16.f, getThemePalette().panelBg);
+    bool themeBtnHovered = false;
+
+    // Deux pastilles indiquant les couleurs d'équipes du thème vers lequel on bascule
+    sf::CircleShape themeDot1(10.f);
+    themeDot1.setOrigin(10.f, 10.f);
+    themeDot1.setPosition(1189.f + 22.f, 14.f + 23.f);
+
+    sf::CircleShape themeDot2(10.f);
+    themeDot2.setOrigin(10.f, 10.f);
+    themeDot2.setPosition(1189.f + 37.f, 14.f + 36.f);
+
+    auto refreshThemeVisuals = [&]() {
+        ThemePalette pal = getThemePalette();
+        bgColor = pal.windowBg;
+        themeBtnBg.setFillColor(themeBtnHovered ? pal.panelHoverBg : pal.panelBg);
+
+        ThemePalette nextPal = getThemePalette(
+            pal.type == ThemeType::DarkRedBlue ? ThemeType::LightWhiteBlack : ThemeType::DarkRedBlue
+        );
+        themeDot1.setFillColor(nextPal.teamAColor);
+        themeDot2.setFillColor(nextPal.teamBColor);
+    };
+    refreshThemeVisuals();
 
     // ==========================================
     // BOUCLE PRINCIPALE
     // ==========================================
     while (window.isOpen()) {
-        sf::Event event;//Écouter les actions du joueur (clics, fermeture)
+        sf::Event event;
         while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
 
             if (event.type == sf::Event::Resized) {
                 unsigned int width = std::max(1280u, event.size.width);
@@ -109,13 +165,22 @@ int main() {
                 window.setView(getLetterboxView(window.getView(), width, height));
             }
 
-
-            if (event.type == sf::Event::Closed)
-                window.close();
-
-            if (event.type == sf::Event::Resized) {
-                window.setView(getLetterboxView(window.getView(), event.size.width, event.size.height));
+            // Clic sur le bouton permanent de changement de thème (en haut à droite)
+            if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
+                sf::Vector2f mousePos = window.mapPixelToCoords({event.mouseButton.x, event.mouseButton.y});
+                if (themeBtnBounds.contains(mousePos)) {
+                    toggleCurrentTheme();
+                    refreshThemeVisuals();
+                    menuUI.applyTheme();
+                    selectmodeUI.applyTheme();
+                    pvpoptionsUI.applyTheme();
+                    pviaoptionsUI.applyTheme();
+                    aiviaoptionsUI.applyTheme();
+                    boardUI.applyTheme();
+                    continue;
+                }
             }
+
             //-----------------------------------------------------------------------------------------------------
 
             if (currentScreen == Screen::Menu) {
@@ -149,7 +214,12 @@ int main() {
 
         //--------------------------------------------------------------------------------------------------------
 
-        // Mise à jour les animations (update)
+        // Mise à jour des animations (update)
+        sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+        themeBtnHovered = themeBtnBounds.contains(mousePos);
+        ThemePalette curPal = getThemePalette();
+        themeBtnBg.setFillColor(themeBtnHovered ? curPal.panelHoverBg : curPal.panelBg);
+
         if (currentScreen == Screen::Menu) {
             menuUI.update(window);
         }
@@ -171,8 +241,8 @@ int main() {
 
         //--------------------------------------------------------------------------------------------------------
 
-        //Dessin des formes sur le canvas 4K
-        canvas.clear(bgColor); // Couleur du fond
+        // Dessin des formes sur le canvas 4K
+        canvas.clear(bgColor);
         if (currentScreen == Screen::Menu) {
             menuUI.drawShapes(canvas);
         }
@@ -191,11 +261,16 @@ int main() {
         else if (currentScreen == Screen::Game) {
             boardUI.drawShapes(canvas);
         }
+
+        // Bouton permanent de thème en haut à droite (sur toutes les pages)
+        canvas.draw(themeBtnBg);
+        canvas.draw(themeDot1);
+        canvas.draw(themeDot2);
         canvas.display();
 
         //--------------------------------------------------------------------------------------------------------
 
-        //Dessin final sur la fenêtre
+        // Dessin final sur la fenêtre
         window.clear(bgColor);
         window.draw(screenSprite);
         if (currentScreen == Screen::Menu) {

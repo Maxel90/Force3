@@ -17,9 +17,10 @@ sf::Text createText(const std::string& str, const sf::Font& font, unsigned int s
     text.setPosition(std::round(pos.x), std::round(pos.y));
     return text;
 }
-    TextInput::TextInput(sf::Vector2f position, sf::Vector2f size, float radius,
-        const std::string& label, const std::string& placeholderText,
-        sf::Color themeColor, const sf::Font& labelFont, const sf::Font& inputFont)
+
+TextInput::TextInput(sf::Vector2f position, sf::Vector2f size, float radius,
+    const std::string& label, const std::string& placeholderText,
+    sf::Color themeColor, const sf::Font& labelFont, const sf::Font& inputFont)
     : placeholder(placeholderText), accentColor(themeColor)
 {
     createRoundedBox(size, radius);
@@ -50,6 +51,22 @@ sf::Text createText(const std::string& str, const sf::Font& font, unsigned int s
     updateDisplayText();
 }
 
+void TextInput::setTheme(const std::string& label, sf::Color newAccentColor, sf::Color newBoxFill, sf::Color newTextColor) {
+    accentColor = newAccentColor;
+    activeTextColor = newTextColor;
+
+    labelText.setString(label);
+    labelText.setFillColor(accentColor);
+    colorDot.setFillColor(accentColor);
+
+    box.setFillColor(sf::Color(newBoxFill.r, newBoxFill.g, newBoxFill.b, 220));
+    box.setOutlineColor(isFocused
+        ? accentColor
+        : sf::Color(accentColor.r, accentColor.g, accentColor.b, 180));
+
+    updateDisplayText();
+}
+
 void TextInput::createRoundedBox(sf::Vector2f size, float radius) {
     const int pointsPerCorner = 12;
     box.setPointCount(pointsPerCorner * 4);
@@ -77,15 +94,14 @@ void TextInput::createRoundedBox(sf::Vector2f size, float radius) {
 void TextInput::updateDisplayText() {
     if (value.empty()) {
         inputText.setString(isFocused ? "|" : placeholder);
-        inputText.setFillColor(sf::Color(150, 150, 160));
+        inputText.setFillColor(sf::Color(210, 210, 215, 190));
     } else {
         inputText.setString(isFocused ? value + "|" : value);
-        inputText.setFillColor(sf::Color::White);
+        inputText.setFillColor(activeTextColor);
     }
 }
 
 void TextInput::handleEvent(const sf::Event& event, const sf::RenderWindow& window) {
-    // Clic : active ou désactive la saisie dans ce champ
     if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
         sf::Vector2f mousePos = window.mapPixelToCoords({event.mouseButton.x, event.mouseButton.y});
         isFocused = box.getGlobalBounds().contains(mousePos);
@@ -93,14 +109,13 @@ void TextInput::handleEvent(const sf::Event& event, const sf::RenderWindow& wind
         box.setOutlineThickness(isFocused ? 3.f : 2.f);
         box.setOutlineColor(isFocused
             ? accentColor
-            : sf::Color(accentColor.r, accentColor.g, accentColor.b, 160));
+            : sf::Color(accentColor.r, accentColor.g, accentColor.b, 180));
         updateDisplayText();
     }
 
-    // Saisie clavier (lettres, chiffres, espaces, Backspace)
     if (isFocused && event.type == sf::Event::TextEntered) {
         sf::Uint32 unicode = event.text.unicode;
-        if (unicode == 8) { // Backspace
+        if (unicode == 8) {
             if (!value.empty()) value.pop_back();
         } else if (unicode >= 32 && unicode < 127 && value.size() < maxLength) {
             value += static_cast<char>(unicode);

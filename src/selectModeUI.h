@@ -8,7 +8,7 @@
 #include <SFML/Graphics.hpp>
 #include "button.h"
 #include "screen.h"
-
+#include "theme.h"
 
 class SelectModeUI {
 private:
@@ -27,6 +27,8 @@ private:
 
 public:
     SelectModeUI(const sf::Font& fontBold, const sf::Font& fontSemiBold);
+
+    void applyTheme();
 
     void handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen);
     void update(const sf::RenderWindow& window);
