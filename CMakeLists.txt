@@ -9,6 +9,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(RSVG REQUIRED IMPORTED_TARGET librsvg-2.0 cairo)
 
+# Détection de Python 3 (pour exécuter le moteur de jeu Python)
+set(Python3_ROOT_DIR "C:/msys64/mingw64")
+find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+
 # Téléchargement automatique de SFML 2.6.1
 include(FetchContent)
 FetchContent_Declare(
@@ -19,7 +23,15 @@ FetchContent_Declare(
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(SFML_BUILD_AUDIO ON)
 set(SFML_BUILD_NETWORK OFF)
-FetchContent_MakeAvailable(SFML)
+
+FetchContent_Declare(
+        pybind11
+        GIT_REPOSITORY https://github.com/pybind/pybind11.git
+        GIT_TAG v2.13.6
+)
+set(PYBIND11_FINDPYTHON ON)
+
+FetchContent_MakeAvailable(SFML pybind11)
 
 # Création de ton programme
 add_executable(Force3
@@ -44,6 +56,8 @@ add_executable(Force3
         src/svg.cpp
         src/svg.h
         src/theme.h
+        src/pythonEngine.cpp
+        src/pythonEngine.h
 )
 
 target_link_libraries(Force3 PRIVATE
@@ -52,10 +66,12 @@ target_link_libraries(Force3 PRIVATE
         sfml-system
         sfml-audio
         PkgConfig::RSVG
+        pybind11::embed
 )
 
 # Copie automatique de assets et ia à côté du jeu compilé
 add_custom_command(TARGET Force3 POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:Force3>/assets
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/ia $<TARGET_FILE_DIR:Force3>/ia
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "C:/msys64/mingw64/bin/libpython${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}.dll" $<TARGET_FILE_DIR:Force3>
 )

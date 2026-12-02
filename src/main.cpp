@@ -14,6 +14,7 @@
 #include "AIvAIOptionsUI.h"
 #include "boardUI.h"
 #include "pvpOptionsUI.h"
+#include "pythonEngine.h"
 
 sf::View getLetterboxView(sf::View view, int windowWidth, int windowHeight) {
     float windowRatio = static_cast<float>(windowWidth) / static_cast<float>(windowHeight);
@@ -24,11 +25,9 @@ sf::View getLetterboxView(sf::View view, int windowWidth, int windowHeight) {
     float posY = 0.f;
 
     if (windowRatio > viewRatio) {
-        // Fenêtre trop large -> bandes noires à gauche et à droite
         sizeX = viewRatio / windowRatio;
         posX = (1.f - sizeX) / 2.f;
     } else {
-        // Fenêtre trop haute -> bandes noires en haut et en bas
         sizeY = windowRatio / viewRatio;
         posY = (1.f - sizeY) / 2.f;
     }
@@ -64,6 +63,9 @@ sf::ConvexShape makeThemeBtnRect(sf::Vector2f pos, sf::Vector2f size, float radi
 }
 
 int main() {
+    // Initialisation du moteur Python (charge ia/projet.py)
+    PythonEngine pythonEngine;
+
     // Création de la fenêtre
     sf::RenderWindow window(sf::VideoMode(1280, 720), "Force 3");
     sf::View windowView(sf::FloatRect(0.f, 0.f, 1280.f, 720.f));
@@ -75,7 +77,7 @@ int main() {
 
     // Toile x3 pour lisser les courbes des boutons (Supersampling)
     sf::RenderTexture canvas;
-    canvas.create(3840, 2160); // 3x plus grand que 1280x720
+    canvas.create(3840, 2160);
     canvas.setSmooth(true);
     canvas.setView(sf::View(sf::FloatRect(0.f, 0.f, 1280.f, 720.f)));
 
@@ -113,7 +115,7 @@ int main() {
 
     // Création page Board
     BoardUI boardUI(fontBold, fontSemiBold);
-    boardUI.syncFromPython(BoardState{});
+    boardUI.syncFromPython(pythonEngine.getBoardState());
 
     //--------------------------------------------------------------------------------------------------------
 
@@ -143,6 +145,9 @@ int main() {
         themeDot2.setFillColor(nextPal.teamBColor);
     };
     refreshThemeVisuals();
+
+    int ai1Difficulty = 1;
+    int ai2Difficulty = 1;
 
     // ==========================================
     // BOUCLE PRINCIPALE
@@ -192,23 +197,63 @@ int main() {
             else if (currentScreen == Screen::PvPOptions) {
                 pvpoptionsUI.handleEvent(event, window, currentScreen);
                 if (currentScreen == Screen::Game) {
+                    pythonEngine.resetGame();
                     boardUI.setConfig(pvpoptionsUI.getConfig());
+                    boardUI.syncFromPython(pythonEngine.getBoardState());
                 }
             }
             else if (currentScreen == Screen::PvAIOptions) {
                 pviaoptionsUI.handleEvent(event, window, currentScreen);
                 if (currentScreen == Screen::Game) {
-                    boardUI.setConfig(pviaoptionsUI.getConfig());
+                    auto cfg = pviaoptionsUI.getConfig();
+                    ai1Difficulty = cfg.AILevel;
+                    ai2Difficulty = cfg.AILevel;
+                    pythonEngine.resetGame();
+                    boardUI.setConfig(cfg);
+                    boardUI.syncFromPython(pythonEngine.getBoardState());
                 }
             }
             else if (currentScreen == Screen::AIvAIOptions) {
                 aiviaoptionsUI.handleEvent(event, window, currentScreen);
                 if (currentScreen == Screen::Game) {
-                    boardUI.setConfig(aiviaoptionsUI.getConfig());
+                    auto cfg = aiviaoptionsUI.getConfig();
+                    ai1Difficulty = cfg.AILevel;
+                    ai2Difficulty = cfg.AILevel2;
+                    pythonEngine.resetGame();
+                    boardUI.setConfig(cfg);
+                    boardUI.syncFromPython(pythonEngine.getBoardState());
                 }
             }
             else if (currentScreen == Screen::Game) {
                 boardUI.handleEvent(event, window, currentScreen);
+            }
+        }
+
+        //--------------------------------------------------------------------------------------------------------
+
+        // Dialogue C++ <-> Python pendant la partie
+        if (currentScreen == Screen::Game) {
+            if (boardUI.resetRequested) {
+                boardUI.resetRequested = false;
+                pythonEngine.resetGame();
+                boardUI.syncFromPython(pythonEngine.getBoardState());
+            }
+
+            if (boardUI.pendingMove.hasMove) {
+                PlayerMove move = boardUI.pendingMove;
+                boardUI.pendingMove.hasMove = false;
+                if (pythonEngine.applyPlayerMove(move)) {
+                    boardUI.syncFromPython(pythonEngine.getBoardState());
+                }
+            }
+
+            if (boardUI.readyForAIMove) {
+                boardUI.readyForAIMove = false;
+                BoardState curState = pythonEngine.getBoardState();
+                int diff = curState.isTeamATurn ? ai1Difficulty : ai2Difficulty;
+                if (pythonEngine.playAIMove(diff)) {
+                    boardUI.syncFromPython(pythonEngine.getBoardState());
+                }
             }
         }
 

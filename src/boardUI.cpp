@@ -64,14 +64,20 @@ BoardUI::BoardUI(const sf::Font& fontBold, const sf::Font& fontSemiBold)
         sf::Color::White, sf::Color::White
     ),
     winReplayBtn(
-        sf::Vector2f(492.f, 345.f), sf::Vector2f(296.f, 64.f), 16.f,
-        "Rejouer", fontBold, 24,
+        sf::Vector2f(492.f, 325.f), sf::Vector2f(296.f, 60.f), 16.f,
+        "Rejouer", fontBold, 23,
         sf::Color(255, 200, 87), sf::Color(229, 165, 57),
         sf::Color(20, 20, 20), sf::Color::White
     ),
+    winViewBoardBtn(
+        sf::Vector2f(492.f, 400.f), sf::Vector2f(296.f, 60.f), 16.f,
+        "Voir le plateau", fontSemiBold, 21,
+        sf::Color(35, 35, 40), sf::Color(50, 50, 58),
+        sf::Color::White, sf::Color::White
+    ),
     winMenuBtn(
-        sf::Vector2f(492.f, 430.f), sf::Vector2f(296.f, 64.f), 16.f,
-        "Menu principal", fontSemiBold, 22,
+        sf::Vector2f(492.f, 475.f), sf::Vector2f(296.f, 60.f), 16.f,
+        "Menu principal", fontSemiBold, 21,
         sf::Color(35, 35, 40), sf::Color(50, 50, 58),
         sf::Color::White, sf::Color::White
     )
@@ -108,7 +114,7 @@ BoardUI::BoardUI(const sf::Font& fontBold, const sf::Font& fontSemiBold)
     pauseTitleText.setPosition(640.f - (ptb.left + ptb.width / 2.f), 225.f - (ptb.top + ptb.height / 2.f));
 
     // Fenêtre modale Victoire
-    winModalPanel = makeRoundedRect({415.f, 195.f}, {450.f, 335.f}, 24.f, pal.modalBg);
+    winModalPanel = makeRoundedRect({415.f, 165.f}, {450.f, 405.f}, 24.f, pal.modalBg);
 
     player1NameText.setFont(fontBold);
     player1NameText.setCharacterSize(24);
@@ -159,8 +165,8 @@ void BoardUI::applyTheme() {
     loadSVG(bannerTextures[TurnBanner::TeamBWin],  dir + "title/" + pal.teamBPrefix + "_win.svg",  banW, banH);
 
     // 4. Chargement des 4 traits de victoire et de la flèche de double glissement
-    loadSVG(winLineTextures[WinLineType::Horizontal], dir + "lines/win_line_horizontal.svg", 450 * 3, 20 * 3);
-    loadSVG(winLineTextures[WinLineType::Vertical],   dir + "lines/win_line_vertical.svg",   20 * 3, 450 * 3);
+    loadSVG(winLineTextures[WinLineType::Horizontal], dir + "lines/win_line_horizontal.svg", 357 * 3, 20 * 3);
+    loadSVG(winLineTextures[WinLineType::Vertical],   dir + "lines/win_line_vertical.svg",   20 * 3, 357 * 3);
     loadSVG(winLineTextures[WinLineType::DiagMain],   dir + "lines/win_line_diag_main.svg",  450 * 3, 450 * 3);
     loadSVG(winLineTextures[WinLineType::DiagAnti],   dir + "lines/win_line_diag_anti.svg",  450 * 3, 450 * 3);
     loadSVG(doubleSlideArrowTexture,                  dir + "lines/double_displacement_arrow.svg", 310 * 3, 48 * 3);
@@ -174,6 +180,7 @@ void BoardUI::applyTheme() {
     pauseBtnBg.setFillColor(pauseHovered ? pal.panelHoverBg : pal.panelBg);
     pauseModalPanel.setFillColor(pal.modalBg);
     winModalPanel.setFillColor(pal.modalBg);
+    winViewBoardBtn.setStyle(pal.btnNormalBg, pal.btnHoverBg, pal.btnText, pal.btnOutline);
 
     // 6. Mise à jour des boutons des modales Pause & Victoire
     resumeBtn.setStyle(sf::Color(255, 200, 87), sf::Color(229, 165, 57), sf::Color(20, 20, 20), pal.btnOutline);
@@ -232,11 +239,11 @@ void BoardUI::updateWinTexts() {
 
     winTitleText = createText("VICTOIRE !", *boldFontPtr, 38, pal.victoryColor, {0.f, 0.f});
     sf::FloatRect wtb = winTitleText.getGlobalBounds();
-    winTitleText.setPosition(640.f - (wtb.left + wtb.width / 2.f), 240.f - (wtb.top + wtb.height / 2.f));
+    winTitleText.setPosition(640.f - (wtb.left + wtb.width / 2.f), 215.f - (wtb.top + wtb.height / 2.f));
 
     winSubtitleText = createText(winnerLabel, *boldFontPtr, 26, winnerColor, {0.f, 0.f});
     sf::FloatRect wsb = winSubtitleText.getGlobalBounds();
-    winSubtitleText.setPosition(640.f - (wsb.left + wsb.width / 2.f), 290.f - (wsb.top + wsb.height / 2.f));
+    winSubtitleText.setPosition(640.f - (wsb.left + wsb.width / 2.f), 265.f - (wsb.top + wsb.height / 2.f));
 }
 
 void BoardUI::syncFromPython(const BoardState& st) {
@@ -278,6 +285,7 @@ void BoardUI::syncFromPython(const BoardState& st) {
 
     // 5. Fenêtre de victoire
     showWinModal = false;
+    winModalDismissed = false;
     if (state.winner != 0) {
         winDelayClock.restart();
         updateWinTexts();
@@ -417,14 +425,37 @@ void drawPanelWithShadow(sf::RenderTarget& target, sf::ConvexShape panel, sf::Ve
 }
 
 void BoardUI::handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen) {
-    if (showWinModal) {
-        if (winReplayBtn.isClicked(event, window)) {
-            showWinModal = false;
-            syncFromPython(BoardState{});
+    if (state.winner != 0) {
+        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
+            showWinModal = !showWinModal;
+            winModalDismissed = !showWinModal;
+            return;
         }
-        else if (winMenuBtn.isClicked(event, window)) {
-            showWinModal = false;
-            currentScreen = Screen::Menu;
+
+        if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
+            sf::Vector2f mousePos = window.mapPixelToCoords({event.mouseButton.x, event.mouseButton.y});
+            if (sf::FloatRect(32.f, 14.f, 59.f, 59.f).contains(mousePos)) {
+                showWinModal = !showWinModal;
+                winModalDismissed = !showWinModal;
+                return;
+            }
+        }
+
+        if (showWinModal) {
+            if (winReplayBtn.isClicked(event, window)) {
+                showWinModal = false;
+                winModalDismissed = false;
+                resetRequested = true;
+            }
+            else if (winViewBoardBtn.isClicked(event, window)) {
+                showWinModal = false;
+                winModalDismissed = true;
+            }
+            else if (winMenuBtn.isClicked(event, window)) {
+                showWinModal = false;
+                winModalDismissed = false;
+                currentScreen = Screen::Menu;
+            }
         }
         return;
     }
@@ -448,7 +479,7 @@ void BoardUI::handleEvent(const sf::Event& event, sf::RenderWindow& window, Scre
         }
         else if (restartBtn.isClicked(event, window)) {
             isPaused = false;
-            syncFromPython(BoardState{});
+            resetRequested = true;
         }
         else if (menuBtn.isClicked(event, window)) {
             isPaused = false;
@@ -456,6 +487,8 @@ void BoardUI::handleEvent(const sf::Event& event, sf::RenderWindow& window, Scre
         }
         return;
     }
+
+    if (state.winner != 0 || isAITurn()) return;
 
     if (state.winner != 0 || isAITurn()) return;
     int activeReserve = isTeamATurn ? state.teamAReserveCount : state.teamBReserveCount;
@@ -530,11 +563,12 @@ void BoardUI::update(const sf::RenderWindow& window) {
     }
 
     if (state.winner != 0) {
-        if (!showWinModal && winDelayClock.getElapsedTime().asSeconds() >= winModalDelay) {
+        if (!showWinModal && !winModalDismissed && winDelayClock.getElapsedTime().asSeconds() >= winModalDelay) {
             showWinModal = true;
         }
         if (showWinModal) {
             winReplayBtn.update(window);
+            winViewBoardBtn.update(window);
             winMenuBtn.update(window);
         }
         return;
@@ -584,7 +618,7 @@ void BoardUI::drawShapes(sf::RenderTarget& target) {
                 target.draw(cellSprite);
             }
 
-            if (grid[r][c] != 0) {
+            if (grid[r][c] > 0) {
                 sf::Texture& tex = (grid[r][c] == 1)
                     ? teamAPawnTextures[pawnStates[r][c]]
                     : teamBPawnTextures[pawnStates[r][c]];
@@ -696,6 +730,7 @@ void BoardUI::drawShapes(sf::RenderTarget& target) {
         drawPanelWithShadow(target, winModalPanel);
         winReplayBtn.drawShape(target);
         winMenuBtn.drawShape(target);
+        winViewBoardBtn.drawShape(target);
     }
 }
 
@@ -725,12 +760,14 @@ void BoardUI::drawTexts(sf::RenderTarget& target) {
         target.draw(winSubtitleText);
         winReplayBtn.drawText(target);
         winMenuBtn.drawText(target);
+        winViewBoardBtn.drawText(target);
     }
 }
 
 void BoardUI::setConfig(const GameConfig& cfg) {
     isPaused = false;
     showWinModal = false;
+    winModalDismissed = false;
     config = cfg;
 
     ThemePalette pal = getThemePalette();

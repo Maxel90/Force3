@@ -137,12 +137,14 @@ private:
 
     // Fenêtre de fin de partie (Victoire)
     sf::Clock winDelayClock;
-    float winModalDelay = 1.2f;
+    float winModalDelay = 2.5f;
     bool showWinModal = false;
+    bool winModalDismissed = false;
     sf::ConvexShape winModalPanel;
     sf::Text winTitleText;
     sf::Text winSubtitleText;
     Button winReplayBtn;
+    Button winViewBoardBtn;
     Button winMenuBtn;
 
     sf::ConvexShape makeRoundedRect(sf::Vector2f pos, sf::Vector2f size, float radius, sf::Color fill);
@@ -154,6 +156,7 @@ public:
     GameConfig config;
     PlayerMove pendingMove;
     bool readyForAIMove = false;
+    bool resetRequested = false;
 
     BoardUI(const sf::Font& fontBold, const sf::Font& fontSemiBold);
 
