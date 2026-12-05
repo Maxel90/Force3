@@ -59,9 +59,9 @@ class IA :
                 score -= 2000 
             #two pawn alignement with empty case 
             elif w_count ==2 and empty_count ==1 : 
-                score += 1000 
+                score += 2000
             elif b_count ==2 and empty_count == 1 : 
-                score -= 1000 
+                score -= 3000
             # only pawn in axis  
             elif w_count ==1 and b_count == 0 : 
                 score += 10 

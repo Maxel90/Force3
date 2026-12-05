@@ -1,4 +1,4 @@
-from MoteurJeu import Force3
+from projet import Force3
 from IA import IA 
 
 game_mode = "IA vs Player"

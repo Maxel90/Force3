@@ -114,7 +114,7 @@ private:
 
     sf::Clock blinkClock;
     sf::Clock aiThinkClock;
-    float aiMoveDelay = 0.8f;
+    float aiMoveDelay = 2.f;
 
     sf::Text player1NameText;
     sf::Text player2NameText;

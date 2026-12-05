@@ -72,29 +72,27 @@ bool PythonEngine::playAIMove(int difficulty) {
     try {
         if (gameInstance.attr("game_over")().cast<bool>()) return false;
 
-        // Profondeur de recherche selon la difficulté choisie dans le menu
-        int depth = 2; // Facile
-        if (difficulty == 2) depth = 4;      // Moyen
-        else if (difficulty == 3) depth = 5; // Difficile
+        int depth = 3; // 1 = Facile
+        if (difficulty == 2) depth = 5;      // 2 = Moyen
+        else if (difficulty == 3) depth = 7; // 3 = Difficile
 
         std::string curPlayer = gameInstance.attr("current_player").cast<std::string>();
-        py::object chosenMove;
+        py::object chosenMove = py::none();
 
         if (curPlayer == "white") {
-            // L'IA maximise pour les Blancs
             chosenMove = iaInstance.attr("MinMax")(gameInstance, depth);
         } else {
-            // L'IA minimise pour les Noirs (MinValue renvoie un tuple (score, action))
             py::tuple res = iaInstance.attr("MinValue")(gameInstance, depth, -1e9, 1e9);
             chosenMove = res[1];
         }
 
-        if (chosenMove.is_none()) {
-            return playRandomAIMove(); // Sécurité si aucun coup retourné
-        }
+        std::cout << "[IA] Joueur=" << curPlayer
+                  << " | Diff=" << difficulty << " (depth=" << depth << ")"
+                  << " | Coup=" << std::string(py::str(chosenMove)) << std::endl;
 
-        gameInstance.attr("play_move")(chosenMove);
-        return true;
+        if (chosenMove.is_none()) return false;
+
+        return gameInstance.attr("play_move")(chosenMove).cast<bool>();
     } catch (const py::error_already_set& e) {
         std::cerr << "[PythonEngine] Erreur playAIMove : " << e.what() << std::endl;
         return false;
@@ -204,6 +202,16 @@ BoardState PythonEngine::getBoardState() {
                 int forbiddenDestIdx = 2 * firstIdx - emptyIdx;
                 st.forbiddenR = forbiddenDestIdx / 3;
                 st.forbiddenC = forbiddenDestIdx % 3;
+            }
+        }
+
+        if (st.forbiddenR == -1 && py::hasattr(gameInstance, "forbidden_simple_move")) {
+            py::object forbiddenSimpleObj = gameInstance.attr("forbidden_simple_move");
+            if (!forbiddenSimpleObj.is_none()) {
+                py::tuple forb = forbiddenSimpleObj.cast<py::tuple>();
+                int forbiddenStartIdx = forb[1].cast<int>();
+                st.forbiddenR = forbiddenStartIdx / 3;
+                st.forbiddenC = forbiddenStartIdx % 3;
             }
         }
 

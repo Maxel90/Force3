@@ -21,6 +21,7 @@ class Force3:
         self.game_ended = False
         self.initialize_board()
         self.forbidden_double_move = None
+        self.forbidden_simple_move = None
         self.double_moves = {
             0: {1: 2, 3: 6},
             1: {4: 7},
@@ -46,6 +47,7 @@ class Force3:
         new_game.winner = self.winner
         new_game.game_ended = self.game_ended
         new_game.forbidden_double_move = self.forbidden_double_move
+        new_game.forbidden_simple_move = self.forbidden_simple_move
         for i in range(9):
             new_game.board[i].square = self.board[i].square
             new_game.board[i].pawn = self.board[i].pawn
@@ -76,6 +78,8 @@ class Force3:
                 return i
 
     def can_place_pawn(self, square):
+        if square < 0 or square > 8:
+            return False
         # Not enough pawn
         if self.current_player == "white" and self.number_white_pawn >= 3:
             return False
@@ -97,8 +101,9 @@ class Force3:
             else:
                 self.board[square].pawn = "black"
                 self.number_black_pawn += 1
-            # remise a 0 du mouv interdit
+            # remise a 0 des mouv interdit
             self.forbidden_double_move = None
+            self.forbidden_simple_move = None
             self.check_win()
             if not self.game_ended:
                 self.switch_player()
@@ -107,6 +112,10 @@ class Force3:
             return False
 
     def can_move_pawn(self, start, destination):
+        if start < 0 or start > 8:
+            return False
+        if destination < 0 or destination > 8:
+            return False
         if self.board[start].pawn is None:
             return False
         if self.current_player == "white":
@@ -127,8 +136,9 @@ class Force3:
             pawn = self.board[start].pawn
             self.board[start].pawn = None
             self.board[destination].pawn = pawn
-            # remise a 0 du mouv interdit
+            # remise a 0 des mouv interdit
             self.forbidden_double_move = None
+            self.forbidden_simple_move = None
             self.check_win()
             if not self.game_ended:
                 self.switch_player()
@@ -154,6 +164,8 @@ class Force3:
         if self.board[start].square == False:
             return False
         empty = self.find_empty_square()
+        if self.forbidden_simple_move == (empty, start):
+            return False
         if empty in neighbors[start]:
             return True
         return False
@@ -171,8 +183,12 @@ class Force3:
         return False
 
     def move_square(self, start):
+        # stock de la case vide pour le mouv inverse simple
+        old_empty = self.find_empty_square()
         if self.move_square_noswitch(start) == False:
             return False
+        # stock du mouv inverse simple
+        self.forbidden_simple_move = (start, old_empty)
         # remise a 0 du mouv interdit
         self.forbidden_double_move = None
         if not self.game_ended:
@@ -208,6 +224,7 @@ class Force3:
         # nouvelle case vide pour gerer le mouv interdit
         new_empty = self.find_empty_square()
         self.forbidden_double_move = (new_empty, first)
+        self.forbidden_simple_move = None
         return True
 
     def check_alignment(self, a, b, c):
@@ -285,3 +302,33 @@ class Force3:
 
     def get_board(self):
         return self.board
+
+
+if __name__ == "__main__":
+    game = Force3()
+    while not game.game_ended:
+        game.display_board()
+        print()
+        print("Joueur :", game.current_player)
+        choice = input(
+            "1=poser, 2=deplacer pion, 3=deplacer carre, 4=Quitter : "
+        )
+        if choice == "1":
+            square = int(input("Case : "))
+            print(game.place_pawn(square))
+        elif choice == "2":
+            start = int(input("Depart : "))
+            destination = int(input("Arrivee : "))
+            print(game.move_pawn(start, destination))
+        elif choice == "3":
+            mode = input("s = simple, d = double : ")
+            if mode == "s":
+                start = int(input("Case a deplacer : "))
+                print(game.move_square(start))
+            elif mode == "d":
+                first = int(input("Premier carre : "))
+                print(game.double_move_square(first))
+        elif choice == "4":
+            break
+    print()
+    print("Gagnant :", game.winner)
