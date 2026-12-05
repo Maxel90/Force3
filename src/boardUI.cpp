@@ -9,6 +9,7 @@ namespace {
     const sf::Vector2f CELL_SIZE = {170.f, 170.f};
     const sf::Vector2f PAWN_SIZE = {92.f, 92.f};
     const sf::Vector2f BANNER_SIZE = {226.f, 60.f};
+    const sf::Vector2f BANNER_SIZE_WIN = {316.f, 60.f};
 
     const sf::Vector2f CELL_POS[3][3] = {
         { {385.f, 111.f}, {555.f, 111.f}, {725.f, 111.f} },
@@ -17,6 +18,7 @@ namespace {
     };
 
     const sf::Vector2f BANNER_POS = {521.f, 22.f};
+    const sf::Vector2f BANNER_POS_WIN = {488.f, 22.f};
 
     // Réserve gauche = Team A (Rouge / Blanc), Réserve droite = Team B (Bleu / Noir)
     const sf::Vector2f LEFT_RESERVE_POS[3]  = { {185.f, 150.f}, {185.f, 320.f}, {185.f, 491.f} };
@@ -126,8 +128,14 @@ BoardUI::BoardUI(const sf::Font& fontBold, const sf::Font& fontSemiBold)
 
     boldFontPtr = &fontBold;
 
+    if (placeBuffer.loadFromFile("assets/sounds/place.wav")) placeSound.setBuffer(placeBuffer);
+    if (slideBuffer.loadFromFile("assets/sounds/slide.wav")) slideSound.setBuffer(slideBuffer);
+    if (moveBuffer.loadFromFile("assets/sounds/move.wav"))   moveSound.setBuffer(moveBuffer);
+    if (winBuffer.loadFromFile("assets/sounds/win.wav"))     winSound.setBuffer(winBuffer);
+
     applyTheme();
 }
+
 
 void BoardUI::applyTheme() {
     ThemePalette pal = getThemePalette();
@@ -161,14 +169,16 @@ void BoardUI::applyTheme() {
     unsigned int banH = static_cast<unsigned int>(BANNER_SIZE.y * 3);
     loadSVG(bannerTextures[TurnBanner::TeamATurn], dir + "title/" + pal.teamAPrefix + "_turn.svg", banW, banH);
     loadSVG(bannerTextures[TurnBanner::TeamBTurn], dir + "title/" + pal.teamBPrefix + "_turn.svg", banW, banH);
-    loadSVG(bannerTextures[TurnBanner::TeamAWin],  dir + "title/" + pal.teamAPrefix + "_win.svg",  banW, banH);
-    loadSVG(bannerTextures[TurnBanner::TeamBWin],  dir + "title/" + pal.teamBPrefix + "_win.svg",  banW, banH);
+    unsigned int banW_W = static_cast<unsigned int>(BANNER_SIZE_WIN.x * 3);
+    unsigned int banW_H = static_cast<unsigned int>(BANNER_SIZE_WIN.y * 3);
+    loadSVG(bannerTextures[TurnBanner::TeamAWin],  dir + "title/" + pal.teamAPrefix + "_win.svg",  banW_W, banW_H);
+    loadSVG(bannerTextures[TurnBanner::TeamBWin],  dir + "title/" + pal.teamBPrefix + "_win.svg",  banW_W, banW_H);
 
     // 4. Chargement des 4 traits de victoire et de la flèche de double glissement
-    loadSVG(winLineTextures[WinLineType::Horizontal], dir + "lines/win_line_horizontal.svg", 357 * 3, 20 * 3);
-    loadSVG(winLineTextures[WinLineType::Vertical],   dir + "lines/win_line_vertical.svg",   20 * 3, 357 * 3);
-    loadSVG(winLineTextures[WinLineType::DiagMain],   dir + "lines/win_line_diag_main.svg",  450 * 3, 450 * 3);
-    loadSVG(winLineTextures[WinLineType::DiagAnti],   dir + "lines/win_line_diag_anti.svg",  450 * 3, 450 * 3);
+    loadSVG(winLineTextures[WinLineType::Horizontal], dir + "lines/win_line_horizontal.svg", 357 * 3, 30 * 3);
+    loadSVG(winLineTextures[WinLineType::Vertical],   dir + "lines/win_line_vertical.svg",   30 * 3, 357 * 3);
+    loadSVG(winLineTextures[WinLineType::DiagMain],   dir + "lines/win_line_diag_main.svg",  370 * 3, 365 * 3);
+    loadSVG(winLineTextures[WinLineType::DiagAnti],   dir + "lines/win_line_diag_anti.svg",  370 * 3, 365 * 3);
     loadSVG(doubleSlideArrowTexture,                  dir + "lines/double_displacement_arrow.svg", 310 * 3, 48 * 3);
 
     // 5. Mise à jour des couleurs des panneaux et modales
@@ -246,7 +256,34 @@ void BoardUI::updateWinTexts() {
     winSubtitleText.setPosition(640.f - (wsb.left + wsb.width / 2.f), 265.f - (wsb.top + wsb.height / 2.f));
 }
 
-void BoardUI::syncFromPython(const BoardState& st) {
+void BoardUI::syncFromPython(const BoardState& st, bool playAudio) {
+    if (playAudio) {
+        bool boardChanged = (st.emptyR != state.emptyR || st.emptyC != state.emptyC ||
+                             st.teamAReserveCount != state.teamAReserveCount ||
+                             st.teamBReserveCount != state.teamBReserveCount);
+        if (!boardChanged) {
+            for (int r = 0; r < 3; ++r) {
+                for (int c = 0; c < 3; ++c) {
+                    if (st.grid[r][c] != state.grid[r][c]) {
+                        boardChanged = true;
+                    }
+                }
+            }
+        }
+
+        if (boardChanged) {
+            if (st.winner != 0 && state.winner == 0) {
+                winSound.play();
+            } else if (st.emptyR != state.emptyR || st.emptyC != state.emptyC) {
+                slideSound.play();
+            } else if (st.teamAReserveCount < state.teamAReserveCount || st.teamBReserveCount < state.teamBReserveCount) {
+                placeSound.play();
+            } else {
+                moveSound.play();
+            }
+        }
+    }
+
     state = st;
     selectedR = -1;
     selectedC = -1;
@@ -707,7 +744,8 @@ void BoardUI::drawShapes(sf::RenderTarget& target) {
 
     sf::Sprite bannerSprite(bannerTextures[currentBanner]);
     bannerSprite.setScale(1.f / 3.f, 1.f / 3.f);
-    bannerSprite.setPosition(BANNER_POS);
+    bool isWinBanner = (currentBanner == TurnBanner::TeamAWin || currentBanner == TurnBanner::TeamBWin);
+    bannerSprite.setPosition(isWinBanner ? BANNER_POS_WIN : BANNER_POS);
     target.draw(bannerSprite);
 
     placePawnBtn.drawShape(target);
@@ -782,7 +820,8 @@ void BoardUI::setConfig(const GameConfig& cfg) {
         player2NameText.setPosition(1109.f - (g2.left + g2.width), 43.5f - (g2.top + g2.height / 2.f));
     }
 
-    syncFromPython(BoardState{});
+    ignoreNextSound = true;
+    syncFromPython(BoardState{}, false);
 }
 
 bool BoardUI::isAITurn() const {

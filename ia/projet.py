@@ -146,7 +146,7 @@ class Force3:
         else:
             return False
 
-    def can_move_square(self, start):
+    def can_move_square(self, start, check_simple_forbidden=True):
         if start < 0 or start > 8:
             return False
         # List of all neighbors for each square
@@ -164,14 +164,14 @@ class Force3:
         if self.board[start].square == False:
             return False
         empty = self.find_empty_square()
-        if self.forbidden_simple_move == (empty, start):
+        if check_simple_forbidden and self.forbidden_simple_move == (empty, start):
             return False
         if empty in neighbors[start]:
             return True
         return False
 
-    def move_square_noswitch(self, start):
-        if self.can_move_square(start):
+    def move_square_noswitch(self, start, check_simple_forbidden=True):
+        if self.can_move_square(start, check_simple_forbidden):
             empty = self.find_empty_square()
             square_pawn = self.board[start].pawn
             self.board[empty].square = True
@@ -212,12 +212,12 @@ class Force3:
         if self.forbidden_double_move == (empty, first):
             return False
         second = self.double_moves[empty][first]
-        if self.can_move_square(first) == False:
+        if self.can_move_square(first, check_simple_forbidden=False) == False:
             return False
-        self.move_square_noswitch(first)
-        if self.can_move_square(second) == False:
+        self.move_square_noswitch(first, check_simple_forbidden=False)
+        if self.can_move_square(second, check_simple_forbidden=False) == False:
             return False
-        self.move_square_noswitch(second)
+        self.move_square_noswitch(second, check_simple_forbidden=False)
         self.check_win()
         if not self.game_ended:
             self.switch_player()

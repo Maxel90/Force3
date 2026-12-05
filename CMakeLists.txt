@@ -10,7 +10,6 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(RSVG REQUIRED IMPORTED_TARGET librsvg-2.0 cairo)
 
 # Détection de Python 3 (pour exécuter le moteur de jeu Python)
-set(Python3_ROOT_DIR "C:/msys64/mingw64")
 find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
 
 # Téléchargement automatique de SFML 2.6.1
@@ -69,9 +68,33 @@ target_link_libraries(Force3 PRIVATE
         pybind11::embed
 )
 
-# Copie automatique de assets et ia à côté du jeu compilé
-add_custom_command(TARGET Force3 POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:Force3>/assets
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/ia $<TARGET_FILE_DIR:Force3>/ia
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "C:/msys64/mingw64/bin/libpython${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}.dll" $<TARGET_FILE_DIR:Force3>
+# Copie automatique de assets et ia à chaque build (Windows, Linux, macOS)
+add_custom_target(copy_resources ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets ${CMAKE_CURRENT_BINARY_DIR}/assets
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/ia ${CMAKE_CURRENT_BINARY_DIR}/ia
 )
+add_dependencies(Force3 copy_resources)
+
+# Sous Windows uniquement : copie de openal32.dll (pour sfml-audio) et de la DLL Python
+if(WIN32)
+    # 1. Copie de openal32.dll fournie par SFML (FetchContent)
+    if(EXISTS "${sfml_SOURCE_DIR}/extlibs/bin/x64/openal32.dll")
+        add_custom_command(TARGET Force3 POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${sfml_SOURCE_DIR}/extlibs/bin/x64/openal32.dll"
+                $<TARGET_FILE_DIR:Force3>
+        )
+    endif()
+
+    # 2. Copie de la DLL Python (MSYS2 ou Python officiel)
+    get_filename_component(PYTHON_EXE_DIR "${Python3_EXECUTABLE}" DIRECTORY)
+    file(GLOB PYTHON_DLLS
+            "${PYTHON_EXE_DIR}/libpython${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}.dll"
+            "${PYTHON_EXE_DIR}/python${Python3_VERSION_MAJOR}${Python3_VERSION_MINOR}.dll"
+    )
+    if(PYTHON_DLLS)
+        add_custom_command(TARGET Force3 POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PYTHON_DLLS} $<TARGET_FILE_DIR:Force3>
+        )
+    endif()
+endif()

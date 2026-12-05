@@ -115,7 +115,7 @@ int main() {
 
     // Création page Board
     BoardUI boardUI(fontBold, fontSemiBold);
-    boardUI.syncFromPython(pythonEngine.getBoardState());
+    boardUI.syncFromPython(pythonEngine.getBoardState(), false);
 
     //--------------------------------------------------------------------------------------------------------
 
@@ -148,6 +148,7 @@ int main() {
 
     int ai1Difficulty = 1;
     int ai2Difficulty = 1;
+
 
     // ==========================================
     // BOUCLE PRINCIPALE
@@ -199,7 +200,7 @@ int main() {
                 if (currentScreen == Screen::Game) {
                     pythonEngine.resetGame();
                     boardUI.setConfig(pvpoptionsUI.getConfig());
-                    boardUI.syncFromPython(pythonEngine.getBoardState());
+                    boardUI.syncFromPython(pythonEngine.getBoardState(), false);
                 }
             }
             else if (currentScreen == Screen::PvAIOptions) {
@@ -209,7 +210,7 @@ int main() {
                     ai1Difficulty = cfg.AILevel;
                     pythonEngine.resetGame();
                     boardUI.setConfig(cfg);
-                    boardUI.syncFromPython(pythonEngine.getBoardState());
+                    boardUI.syncFromPython(pythonEngine.getBoardState(), false);
                 }
             }
             else if (currentScreen == Screen::AIvAIOptions) {
@@ -220,7 +221,7 @@ int main() {
                     ai2Difficulty = cfg.AILevel2;
                     pythonEngine.resetGame();
                     boardUI.setConfig(cfg);
-                    boardUI.syncFromPython(pythonEngine.getBoardState());
+                    boardUI.syncFromPython(pythonEngine.getBoardState(), false);
                 }
             }
             else if (currentScreen == Screen::Game) {
@@ -235,7 +236,7 @@ int main() {
             if (boardUI.resetRequested) {
                 boardUI.resetRequested = false;
                 pythonEngine.resetGame();
-                boardUI.syncFromPython(pythonEngine.getBoardState());
+                boardUI.syncFromPython(pythonEngine.getBoardState(), false);
             }
 
             if (boardUI.pendingMove.hasMove) {

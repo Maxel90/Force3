@@ -100,7 +100,7 @@ inline ThemePalette getThemePalette(ThemeType theme = getCurrentTheme()) {
             sf::Color::White,            // textPrimary
             sf::Color(245, 245, 245),    // teamAColor (Blanc)
             sf::Color(35, 35, 40),       // teamBColor (Noir)
-            sf::Color(46, 204, 113)      // victoryColor (Vert)
+            sf::Color(0, 255, 0)      // victoryColor (Vert)
         };
     }
 
@@ -132,7 +132,7 @@ inline ThemePalette getThemePalette(ThemeType theme = getCurrentTheme()) {
         sf::Color::White,                // textPrimary
         sf::Color(229, 72, 77),          // teamAColor (Rouge)
         sf::Color(59, 130, 246),         // teamBColor (Bleu)
-        sf::Color(46, 204, 113)          // victoryColor (Vert)
+        sf::Color(0, 255, 0)      // victoryColor (Vert)
     };
 }
 

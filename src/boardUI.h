@@ -6,6 +6,7 @@
 #define FORCE3_BOARDUI_H
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <map>
 #include <array>
 #include "button.h"
@@ -147,6 +148,19 @@ private:
     Button winViewBoardBtn;
     Button winMenuBtn;
 
+    // Effets sonores
+    sf::SoundBuffer placeBuffer;
+    sf::SoundBuffer slideBuffer;
+    sf::SoundBuffer moveBuffer;
+    sf::SoundBuffer winBuffer;
+
+    sf::Sound placeSound;
+    sf::Sound slideSound;
+    sf::Sound moveSound;
+    sf::Sound winSound;
+
+    bool ignoreNextSound = true;
+
     sf::ConvexShape makeRoundedRect(sf::Vector2f pos, sf::Vector2f size, float radius, sf::Color fill);
     void refreshActionButtons();
     void refreshHighlights();
@@ -163,7 +177,7 @@ public:
     void applyTheme();
     void setConfig(const GameConfig& cfg);
     bool isAITurn() const;
-    void syncFromPython(const BoardState& st);
+    void syncFromPython(const BoardState& st, bool playAudio = true);
     void handleEvent(const sf::Event& event, sf::RenderWindow& window, Screen& currentScreen);
     void update(const sf::RenderWindow& window);
     void drawShapes(sf::RenderTarget& target);
