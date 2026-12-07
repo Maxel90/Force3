@@ -44,7 +44,7 @@ jobs:
         with:
           files: |
             Force3-Windows-x64.zip
-            Force3-Setup-Windows-x64.exe
+            Output/Force3-Setup-Windows-x64.exe
 
   build-linux:
     runs-on: ubuntu-latest
