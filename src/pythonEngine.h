@@ -11,7 +11,7 @@
 
 namespace py = pybind11;
 
-class PythonEngine {
+class pythonEngine {
 private:
     py::scoped_interpreter guard{};
     py::module_ force3Module;
@@ -23,7 +23,7 @@ private:
     void computeWinLine(BoardState& st);
 
 public:
-    PythonEngine();
+    pythonEngine();
 
     void resetGame();
     bool applyPlayerMove(const PlayerMove& move);

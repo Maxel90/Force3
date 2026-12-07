@@ -7,21 +7,21 @@
 #include <cstdlib>
 #include <ctime>
 
-PythonEngine::PythonEngine() {
+pythonEngine::pythonEngine() {
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
     try {
         py::module_ sys = py::module_::import("sys");
-        sys.attr("path").attr("insert")(0, "IA");
+        sys.attr("path").attr("insert")(0, "ia");
         force3Module = py::module_::import("projet");
-        iaModule     = py::module_::import("IA");
-        iaInstance   = iaModule.attr("IA")();
+        iaModule     = py::module_::import("ia");
+        iaInstance   = iaModule.attr("ia")();
         resetGame();
     } catch (const py::error_already_set& e) {
         std::cerr << "[PythonEngine] Erreur initialisation Python : " << e.what() << std::endl;
     }
 }
 
-void PythonEngine::resetGame() {
+void pythonEngine::resetGame() {
     try {
         gameInstance = force3Module.attr("Force3")();
     } catch (const py::error_already_set& e) {
@@ -29,7 +29,7 @@ void PythonEngine::resetGame() {
     }
 }
 
-bool PythonEngine::applyPlayerMove(const PlayerMove& move) {
+bool pythonEngine::applyPlayerMove(const PlayerMove& move) {
     if (!move.hasMove || gameInstance.is_none()) return false;
 
     try {
@@ -66,7 +66,7 @@ bool PythonEngine::applyPlayerMove(const PlayerMove& move) {
     }
 }
 
-bool PythonEngine::playAIMove(int difficulty) {
+bool pythonEngine::playAIMove(int difficulty) {
     if (gameInstance.is_none() || iaInstance.is_none()) return false;
 
     try {
@@ -89,7 +89,7 @@ bool PythonEngine::playAIMove(int difficulty) {
     }
 }
 
-bool PythonEngine::playRandomAIMove() {
+bool pythonEngine::playRandomAIMove() {
     if (gameInstance.is_none()) return false;
 
     try {
@@ -107,7 +107,7 @@ bool PythonEngine::playRandomAIMove() {
     }
 }
 
-void PythonEngine::computeWinLine(BoardState& st) {
+void pythonEngine::computeWinLine(BoardState& st) {
     if (st.winner == 0) return;
 
     const int lines[8][3][2] = {
@@ -148,7 +148,7 @@ void PythonEngine::computeWinLine(BoardState& st) {
     }
 }
 
-BoardState PythonEngine::getBoardState() {
+BoardState pythonEngine::getBoardState() {
     BoardState st;
     if (gameInstance.is_none()) return st;
 

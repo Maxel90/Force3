@@ -73,7 +73,7 @@ int main() {
 
     
     // Initialisation du moteur Python (charge ia/projet.py)
-    PythonEngine pythonEngine;
+    pythonEngine pythonEngine;
 
     // Création de la fenêtre
     sf::RenderWindow window(sf::VideoMode(1280, 720), "Force 3");
