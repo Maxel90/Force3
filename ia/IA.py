@@ -1,5 +1,6 @@
 
 from projet import Force3
+import random 
 
 class IA :
     """ Artificial Intelligent agent using the MinMax algorithm with Alpha-Beta pruning """    
@@ -20,7 +21,7 @@ class IA :
         
         return successors  
     
-    def evaluate(self,state):
+    def evaluate(self,state, depth):
         """Evaluates the heuristic score of a board state for the MAX player (white pawns).
         Args:
             state : The game state to evaluate.
@@ -32,9 +33,9 @@ class IA :
         # victory  
         winner = state.get_winner()
         if winner == "white": 
-            return 10000
+            return 10000 + depth 
         elif winner == "black" : 
-            return -10000  
+            return -10000 - depth 
         
         # Potential alignments evaluation
         winning_axes = [(0,1,2), (3,4,5), (6,7,8), 
@@ -59,9 +60,9 @@ class IA :
                 score -= 2000 
             #two pawn alignement with empty case 
             elif w_count ==2 and empty_count ==1 : 
-                score += 2000
+                score += 1000 
             elif b_count ==2 and empty_count == 1 : 
-                score -= 3000
+                score -= 1000 
             # only pawn in axis  
             elif w_count ==1 and b_count == 0 : 
                 score += 10 
@@ -90,22 +91,43 @@ class IA :
         # only one pawn to place 
         if state.number_white_pawn == 2:
             score += 5 
-        elif state.number_black_pawn == 2 : 
+        if state.number_black_pawn == 2 : 
             score -= 5 
             
         # no pawn to place 
         if state.number_white_pawn == 3 : 
             score += 10 ; 
-        elif state.number_black_pawn == 3 : 
+        if state.number_black_pawn == 3 : 
             score -= 10 ; 
             
         ## moving empty square tests 
         # no restriction 
-        
+        if state.board[4].square and state.forbidden_double_move == None and state.current_player == "white": 
+            score += 10
+        elif state.board[4].square and state.forbidden_double_move == None and state.current_player == "black": 
+            score -= 10 
         # restriction 
-        
+        elif state.board[4].square and state.forbidden_double_move is not None and state.current_player == "white": 
+            score += 5
+        elif state.board[4].square and state.forbidden_double_move is not None and state.current_player == "black": 
+            score -= 5
+            
         return score ; 
+      
+    def random_first_move(self,state) : 
+        """ Chooses randomly where the current IA player should place its first pawn
         
+            Args : 
+                state : current game state 
+            Returns : 
+                A random move for the current player to do  
+        """
+        moves = []
+        for m in state.possible_moves() : 
+            if m[0] == "place_pawn" : 
+                moves.append(m)
+        return random.choice(moves)
+            
         
     def MaxValue(self,state,depth, alpha, beta):
         """Computes the move maximizing the score for the MAX player.
@@ -122,16 +144,19 @@ class IA :
         
         best_action = None 
         if state.game_over() or depth==0 :
-            return float(self.evaluate(state)), None 
+            return float(self.evaluate(state, depth)), None 
         else : 
-            best_score = float("-inf") 
             states = self.successors(state) 
+            if not states : 
+                return float(self.evaluate(state,depth)), None 
+            best_score = float("-inf")
+            best_action = states[0][0]
             for a,s in states : 
                 score,_ = self.MinValue(s,depth-1, alpha, beta)
                 if score > best_score :
                     best_score = score 
                     best_action = a 
-                # Alpha Cutoff
+                # Beta Cutoff
                 if best_score >= beta :
                     return best_score, best_action
                 alpha = max(alpha,best_score)
@@ -152,17 +177,20 @@ class IA :
        
         best_action = None 
         if state.game_over() or depth==0 :
-            return float(self.evaluate(state)), None 
+            return float(self.evaluate(state,depth)), None 
         else : 
-            best_score = float("inf")
             states = self.successors(state) 
+            if not states : 
+                return float(self.evaluate(state,depth)), None 
+            best_score = float("inf")
+            best_action = states[0][0]
             for a,s in states : 
                 score,_ = self.MaxValue(s,depth-1, alpha, beta)
                 if score < best_score :
                     best_score = score 
                     best_action = a 
-                # Beta Cutoff 
-                if alpha >= best_score :
+                # Alpha Cutoff 
+                if best_score <= alpha :
                     return best_score, best_action 
                 beta = min(beta, best_score)
         return best_score, best_action 
@@ -175,10 +203,16 @@ class IA :
            depth : Maximum search depth.
 
        Returns:
-           The best action for the current player
+           The best action for the current player. If it is the first move for the current player, the move is randomly chosen. 
        """
-        _, best_action = self.MaxValue(state,depth, float("-inf"), float("inf"))
+       
+        is_first_move = (not state.board[4].square and((state.current_player == "white" and state.number_white_pawn == 0) or (state.current_player == "black" and state.number_black_pawn == 0)))
+        if is_first_move:
+            return self.random_first_move(state)
+        if state.current_player == "white" :
+            _, best_action = self.MaxValue(state,depth, float("-inf"), float("inf"))
+        else :
+            _, best_action = self.MinValue(state,depth, float("-inf"), float("inf"))
         return best_action 
-    
     
     

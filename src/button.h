@@ -6,6 +6,7 @@
 #define FORCE3_BUTTON_H
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <string>
 #include <vector>
 
@@ -32,6 +33,7 @@ public:
     void drawShape(sf::RenderTarget& target);
     void drawText(sf::RenderTarget& target);
     bool isClicked(const sf::Event& event, const sf::RenderWindow& window);
+    static void playClickSound();
 
     void setStyle(
         sf::Color bgColor,

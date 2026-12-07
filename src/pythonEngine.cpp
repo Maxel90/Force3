@@ -77,18 +77,8 @@ bool PythonEngine::playAIMove(int difficulty) {
         else if (difficulty == 3) depth = 7; // 3 = Difficile
 
         std::string curPlayer = gameInstance.attr("current_player").cast<std::string>();
-        py::object chosenMove = py::none();
+        py::object chosenMove = iaInstance.attr("MinMax")(gameInstance, depth);
 
-        if (curPlayer == "white") {
-            chosenMove = iaInstance.attr("MinMax")(gameInstance, depth);
-        } else {
-            py::tuple res = iaInstance.attr("MinValue")(gameInstance, depth, -1e9, 1e9);
-            chosenMove = res[1];
-        }
-
-        std::cout << "[IA] Joueur=" << curPlayer
-                  << " | Diff=" << difficulty << " (depth=" << depth << ")"
-                  << " | Coup=" << std::string(py::str(chosenMove)) << std::endl;
 
         if (chosenMove.is_none()) return false;
 

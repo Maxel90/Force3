@@ -70,6 +70,22 @@ Button::Button(
     );
 }
 
+void Button::playClickSound() {
+    static sf::SoundBuffer clickBuffer;
+    static sf::Sound clickSound;
+    static bool initialized = false;
+
+    if (!initialized) {
+        initialized = true;
+        if (clickBuffer.loadFromFile("assets/sounds/click.wav")) {
+            clickSound.setBuffer(clickBuffer);
+        }
+    }
+    if (clickSound.getBuffer() != nullptr) {
+        clickSound.play();
+    }
+}
+
 void Button::updateGlow(sf::Color color, float intensity) {
     for (size_t i = 0; i < glowLayers.size(); ++i) {
         float baseAlpha = (45.f - ((i + 1) * 6.f)) * intensity;
@@ -153,7 +169,10 @@ bool Button::isClicked(const sf::Event& event, const sf::RenderWindow& window) {
     if (!isEnabled) return false;
 
     if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left) {
-        return isMouseOver(window);
+        if (isMouseOver(window)) {
+            playClickSound();
+            return true;
+        }
     }
     return false;
 }
