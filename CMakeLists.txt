@@ -77,7 +77,6 @@ add_dependencies(Force3 copy_resources)
 
 # Sous Windows uniquement : copie de openal32.dll (pour sfml-audio) et de la DLL Python
 if(WIN32)
-    # 1. Copie de openal32.dll fournie par SFML (FetchContent)
     if(EXISTS "${sfml_SOURCE_DIR}/extlibs/bin/x64/openal32.dll")
         add_custom_command(TARGET Force3 POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -86,15 +85,24 @@ if(WIN32)
         )
     endif()
 
-    # 2. Copie de la DLL Python (MSYS2 ou Python officiel)
-    get_filename_component(PYTHON_EXE_DIR "${Python3_EXECUTABLE}" DIRECTORY)
-    file(GLOB PYTHON_DLLS
-            "${PYTHON_EXE_DIR}/libpython${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}.dll"
-            "${PYTHON_EXE_DIR}/python${Python3_VERSION_MAJOR}${Python3_VERSION_MINOR}.dll"
+    get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    add_custom_command(TARGET Force3 POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E env "PATH=${MINGW_BIN_DIR};$ENV{PATH}"
+            ${CMAKE_COMMAND} -DEXE_PATH=$<TARGET_FILE:Force3>
+            -DDEST_DIR=$<TARGET_FILE_DIR:Force3>
+            -DMINGW_DIR=${MINGW_BIN_DIR}
+            -P ${CMAKE_SOURCE_DIR}/copy_deps.cmake
     )
-    if(PYTHON_DLLS)
-        add_custom_command(TARGET Force3 POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PYTHON_DLLS} $<TARGET_FILE_DIR:Force3>
-        )
-    endif()
+
+    # 3. Copie de la bibliothèque standard Python (pour que le .exe soit autonome)
+    get_filename_component(MINGW_ROOT "${MINGW_BIN_DIR}" DIRECTORY)
+    add_custom_command(TARGET Force3 POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${MINGW_ROOT}/lib/python3.14"
+            "$<TARGET_FILE_DIR:Force3>/lib/python3.14"
+    )
+
+    # Masquer la fenêtre console CMD au lancement sous Windows
+    target_link_options(Force3 PRIVATE -mwindows)
+
 endif()

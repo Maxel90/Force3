@@ -15,6 +15,9 @@
 #include "boardUI.h"
 #include "pvpOptionsUI.h"
 #include "pythonEngine.h"
+#include <cstdlib>
+
+
 
 sf::View getLetterboxView(sf::View view, int windowWidth, int windowHeight) {
     float windowRatio = static_cast<float>(windowWidth) / static_cast<float>(windowHeight);
@@ -63,6 +66,12 @@ sf::ConvexShape makeThemeBtnRect(sf::Vector2f pos, sf::Vector2f size, float radi
 }
 
 int main() {
+
+    #ifdef _WIN32
+        _putenv("PYTHONHOME=.");
+    #endif
+
+    
     // Initialisation du moteur Python (charge ia/projet.py)
     PythonEngine pythonEngine;
 

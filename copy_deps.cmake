@@ -1,0 +1,11 @@
+file(GET_RUNTIME_DEPENDENCIES
+        EXECUTABLES "${EXE_PATH}"
+        RESOLVED_DEPENDENCIES_VAR RESOLVED_DEPS
+        DIRECTORIES "${MINGW_DIR}"
+        PRE_EXCLUDE_REGEXES "api-ms-.*" "ext-ms-.*"
+        POST_EXCLUDE_REGEXES ".*system32.*" ".*SysWOW64.*"
+)
+
+foreach(DEP ${RESOLVED_DEPS})
+    file(COPY "${DEP}" DESTINATION "${DEST_DIR}")
+endforeach()
