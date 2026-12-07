@@ -5,7 +5,7 @@
 <h1 align="center">Force 3</h1>
 
 <p align="center">
-  An open-source two-player abstract strategy game combining pawn placement and a sliding board, developed by students at <strong>UTBM (Université de Technologie de Belfort-Montbéliard)</strong> for the IA41 course.
+  An open-source two-player abstract strategy game combining pawn placement and a sliding board, developed by students at <strong>UTBM (Université de Technologie de Belfort-Montbéliard)</strong> for the IA41 course (with the help of IA).
 </p>
 
 ---
