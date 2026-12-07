@@ -32,8 +32,14 @@ set(PYBIND11_FINDPYTHON ON)
 
 FetchContent_MakeAvailable(SFML pybind11)
 
+set(APP_ICON_RESOURCE "")
+if(WIN32)
+    set(APP_ICON_RESOURCE "app.rc")
+endif()
+
 # Création de ton programme
 add_executable(Force3
+        ${APP_ICON_RESOURCE}
         src/main.cpp
         src/button.cpp
         src/button.h

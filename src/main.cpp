@@ -77,6 +77,10 @@ int main() {
 
     // Création de la fenêtre
     sf::RenderWindow window(sf::VideoMode(1280, 720), "Force 3");
+    sf::Image appIcon;
+    if (appIcon.loadFromFile("assets/icon.png")) {
+        window.setIcon(appIcon.getSize().x, appIcon.getSize().y, appIcon.getPixelsPtr());
+    }
     sf::View windowView(sf::FloatRect(0.f, 0.f, 1280.f, 720.f));
     window.setView(windowView);
     window.setFramerateLimit(60);
