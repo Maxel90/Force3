@@ -2,7 +2,7 @@
 from projet import Force3
 import random 
 
-class ia :
+class algo_ia:
     """ Artificial Intelligent agent using the MinMax algorithm with Alpha-Beta pruning """    
     
     def successors (self,state):

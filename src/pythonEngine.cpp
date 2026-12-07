@@ -13,8 +13,8 @@ pythonEngine::pythonEngine() {
         py::module_ sys = py::module_::import("sys");
         sys.attr("path").attr("insert")(0, "ia");
         force3Module = py::module_::import("projet");
-        iaModule     = py::module_::import("ia");
-        iaInstance   = iaModule.attr("ia")();
+        iaModule     = py::module_::import("algo_ia");
+        iaInstance   = iaModule.attr("algo_ia")();
         resetGame();
     } catch (const py::error_already_set& e) {
         std::cerr << "[PythonEngine] Erreur initialisation Python : " << e.what() << std::endl;
