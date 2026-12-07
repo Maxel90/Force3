@@ -32,16 +32,19 @@ jobs:
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_ROOT_DIR=/mingw64
           cmake --build build -j
-      - name: Package Windows
+      - name: Package Windows ZIP & Setup
         shell: pwsh
         run: |
           mkdir Force3-Windows-x64
           Copy-Item build/Force3.exe, build/*.dll -Destination Force3-Windows-x64/
           Copy-Item build/lib, build/assets, build/ia -Destination Force3-Windows-x64/ -Recurse
           Compress-Archive -Path Force3-Windows-x64 -DestinationPath Force3-Windows-x64.zip
+          iscc installer.iss
       - uses: softprops/action-gh-release@v2
         with:
-          files: Force3-Windows-x64.zip
+          files: |
+            Force3-Windows-x64.zip
+            Force3-Setup-Windows-x64.exe
 
   build-linux:
     runs-on: ubuntu-latest
@@ -62,6 +65,13 @@ jobs:
           mkdir -p Force3-Linux-x64
           cp build/Force3 Force3-Linux-x64/
           cp -r build/assets build/ia Force3-Linux-x64/
+          cat << 'EOF' > Force3-Linux-x64/play.sh
+          #!/usr/bin/env bash
+          cd "$(dirname "$0")"
+          chmod +x ./Force3
+          exec ./Force3
+          EOF
+          chmod +x Force3-Linux-x64/Force3 Force3-Linux-x64/play.sh
           tar -czvf Force3-Linux-x64.tar.gz Force3-Linux-x64
       - uses: softprops/action-gh-release@v2
         with:
@@ -77,12 +87,46 @@ jobs:
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j
-      - name: Package macOS
+      - name: Package macOS ZIP & DMG
         run: |
           mkdir -p Force3-macOS
           cp build/Force3 Force3-macOS/
           cp -r build/assets build/ia Force3-macOS/
           zip -r Force3-macOS.zip Force3-macOS
+
+          mkdir -p dmg_root/Force3.app/Contents/MacOS
+          mkdir -p dmg_root/Force3.app/Contents/Resources
+          cp build/Force3 dmg_root/Force3.app/Contents/MacOS/Force3-bin
+          cp -r build/assets build/ia dmg_root/Force3.app/Contents/Resources/
+
+          cat << 'EOF' > dmg_root/Force3.app/Contents/MacOS/Force3
+          #!/usr/bin/env bash
+          DIR="$(cd "$(dirname "$0")" && pwd)"
+          cd "$DIR/../Resources"
+          exec "$DIR/Force3-bin"
+          EOF
+          chmod +x dmg_root/Force3.app/Contents/MacOS/Force3 dmg_root/Force3.app/Contents/MacOS/Force3-bin
+
+          cat << 'EOF' > dmg_root/Force3.app/Contents/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Force 3</string>
+            <key>CFBundleDisplayName</key><string>Force 3</string>
+            <key>CFBundleIdentifier</key><string>fr.utbm.ia41.force3</string>
+            <key>CFBundleVersion</key><string>1.0.0</string>
+            <key>CFBundleShortVersionString</key><string>1.0.0</string>
+            <key>CFBundleExecutable</key><string>Force3</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+          </dict>
+          </plist>
+          EOF
+
+          ln -s /Applications dmg_root/Applications
+          hdiutil create -volname "Force 3" -srcfolder dmg_root -ov -format UDZO Force3-macOS.dmg
       - uses: softprops/action-gh-release@v2
         with:
-          files: Force3-macOS.zip
+          files: |
+            Force3-macOS.zip
+            Force3-macOS.dmg

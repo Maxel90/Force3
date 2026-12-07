@@ -40,10 +40,10 @@ On each turn, the active player performs **one single action** from the followin
 
 ## Direct Download (Releases)
 
-Pre-built standalone binaries are available in the **[Releases](https://github.com/Maxel90/Force3/releases)** section:
-* **Windows:** `Force3-Windows-x64.zip` (extract the archive and run `Force3.exe`)
-* **Linux:** `Force3-Linux-x64.tar.gz` (extract the archive and run `./Force3`)
-* **macOS:** `Force3-macOS.zip` (extract the archive and run `./Force3`)
+Pre-built standalone releases are available in the **[Releases](https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases)** section:
+* **Windows:** Download and run `Force3-Setup-Windows-x64.exe` (or extract `Force3-Windows-x64.zip` and run `Force3.exe`).
+* **macOS:** Open `Force3-macOS.dmg` and drag **Force 3** into your **Applications** folder (or extract `Force3-macOS.zip`).
+* **Linux:** Extract `Force3-Linux-x64.tar.gz` and run `./play.sh`.
 
 ## Build and Run from Source
 
