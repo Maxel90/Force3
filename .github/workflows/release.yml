@@ -30,7 +30,7 @@ jobs:
             mingw-w64-x86_64-python
       - name: Configure & Build
         run: |
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_ROOT_DIR=/mingw64
           cmake --build build -j
       - name: Package Windows
         shell: pwsh

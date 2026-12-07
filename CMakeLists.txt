@@ -100,12 +100,13 @@ if(WIN32)
             -P ${CMAKE_SOURCE_DIR}/copy_deps.cmake
     )
 
-    # 3. Copie de la bibliothèque standard Python (pour que le .exe soit autonome)
+    # 3. Copie de la bibliothèque standard Python (version détectée automatiquement)
     get_filename_component(MINGW_ROOT "${MINGW_BIN_DIR}" DIRECTORY)
+    set(PY_VER_DIR "python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}")
     add_custom_command(TARGET Force3 POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${MINGW_ROOT}/lib/python3.14"
-            "$<TARGET_FILE_DIR:Force3>/lib/python3.14"
+            "${MINGW_ROOT}/lib/${PY_VER_DIR}"
+            "$<TARGET_FILE_DIR:Force3>/lib/${PY_VER_DIR}"
     )
 
     # Masquer la fenêtre console CMD au lancement sous Windows
