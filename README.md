@@ -40,7 +40,7 @@ On each turn, the active player performs **one single action** from the followin
 
 ## Direct Download (Releases)
 
-Pre-built standalone releases are available in the **[Releases](https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases)** section:
+Pre-built standalone releases are available in the **[Releases](https://github.com/Maxel90/Force3/releases)** section:
 * **Windows:** Download and run `Force3-Setup-Windows-x64.exe` (or extract `Force3-Windows-x64.zip` and run `Force3.exe`).
 * **macOS:** Open `Force3-macOS.dmg` and drag **Force 3** into your **Applications** folder (or extract `Force3-macOS.zip`).
 * **Linux:** Extract `Force3-Linux-x64.tar.gz` and run `./play.sh`.
@@ -85,7 +85,7 @@ cd build
 
 1. Open the MSYS2 MINGW64 terminal and install the required packages:
 ```bash
-pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
+pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \ mingw-w64-x86_64-sfml \
   mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf \
   mingw-w64-x86_64-librsvg mingw-w64-x86_64-cairo mingw-w64-x86_64-python
 ```
