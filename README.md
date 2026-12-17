@@ -85,15 +85,16 @@ cd build
 
 1. Open the MSYS2 MINGW64 terminal and install the required packages:
 ```bash
-pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \ mingw-w64-x86_64-sfml \
-  mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf \
-  mingw-w64-x86_64-librsvg mingw-w64-x86_64-cairo mingw-w64-x86_64-python
+pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
+    mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf \
+    mingw-w64-x86_64-librsvg mingw-w64-x86_64-cairo \
+    mingw-w64-x86_64-python mingw-w64-x86_64-sfml
 ```
 
 2. Clone the repository and build in Release mode:
 ```bash
-git clone [https://github.com/](https://github.com/)Maxel90/Force3.git
-cd <YOUR-REPO>
+git clone https://github.com/Maxel90/Force3.git
+cd Force3
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_ROOT_DIR=/mingw64
 cmake --build build -j
 ```
