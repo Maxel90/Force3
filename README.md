@@ -69,7 +69,7 @@ sudo apt install -y build-essential cmake ninja-build pkg-config \
 
 2. Clone the repository and build in Release mode:
 ```bash
-git clone [https://github.com/](https://github.com/)Maxel90/Force3.git
+git clone https://github.com/Maxel90/Force3.git
 cd Force3
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
@@ -111,7 +111,7 @@ brew install cmake ninja pkg-config librsvg cairo python@3.14
 
 2. Clone the repository and build in Release mode:
 ```bash
-git clone [https://github.com/](https://github.com/)Maxel90/Force3.git
+git clone https://github.com/Maxel90/Force3.git
 cd Force3
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
@@ -127,7 +127,7 @@ cd build
 
 ```text
 ├── src/            C++ source code (SFML interface, SVG rendering, Python bridge)
-├── ia/             Python game engine (projet.py) and AI logic (IA.py)
+├── ia/             Python game engine (projet.py) and AI logic (algo_ia.py)
 ├── assets/         Graphical assets (icons, SVG files, fonts, audio)
 ├── CMakeLists.txt  Cross-platform build configuration
 └── copy_deps.cmake Windows runtime dependency copy script
