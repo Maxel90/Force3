@@ -221,6 +221,7 @@ int main() {
                 if (currentScreen == Screen::Game) {
                     auto cfg = pviaoptionsUI.getConfig();
                     ai1Difficulty = cfg.AILevel;
+                    ai2Difficulty = cfg.AILevel;
                     pythonEngine.resetGame();
                     boardUI.setConfig(cfg);
                     boardUI.syncFromPython(pythonEngine.getBoardState(), false);
