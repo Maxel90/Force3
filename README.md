@@ -27,7 +27,7 @@ Be the first player to align **3 of your pawns** horizontally, vertically, or di
 On each turn, the active player performs **one single action** from the following:
 
 1. **Place a pawn:** Place one pawn from your reserve onto any unoccupied tile on the board.
-2. **Move a pawn:** Move one of your already placed pawns to an orthogonally adjacent unoccupied tile.
+2. **Move a pawn:** Move one of your already placed pawns to any unoccupied tile.
 3. **Slide a tile (single slide):** Slide one adjacent tile (empty or carrying a pawn) into the empty space.
 4. **Double slide:** Slide two aligned tiles together into the empty space in a single move.
 
