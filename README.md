@@ -81,21 +81,22 @@ cd build
 ./Force3
 ```
 
-### Windows (MSYS2 / MinGW64)
+### Windows (MSYS2 / UCRT64)
 
-1. Open the MSYS2 MINGW64 terminal and install the required packages:
+1. Open the MSYS2 UCRT64 terminal and install the required packages:
 ```bash
-pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
-    mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf \
-    mingw-w64-x86_64-librsvg mingw-w64-x86_64-cairo \
-    mingw-w64-x86_64-python mingw-w64-x86_64-sfml
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake \
+    mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-pkgconf \
+    mingw-w64-ucrt-x86_64-librsvg mingw-w64-ucrt-x86_64-cairo \
+    mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-freetype \
+    mingw-w64-ucrt-x86_64-flac mingw-w64-ucrt-x86_64-libvorbis
 ```
 
 2. Clone the repository and build in Release mode:
 ```bash
 git clone https://github.com/Maxel90/Force3.git
 cd Force3
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_ROOT_DIR=/mingw64
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_ROOT_DIR=/ucrt64 -DCMAKE_PREFIX_PATH=/ucrt64
 cmake --build build -j
 ```
 
